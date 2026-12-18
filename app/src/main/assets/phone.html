@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>IMAX Player — Liste ekle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#07080e;color:#f2f4fb;font:17px/1.4 Roboto,system-ui,sans-serif;padding:1.4rem;max-width:34rem;margin:auto}
+h1{font-size:1.5rem;margin:.2rem 0 1.2rem;color:#4de3ec}
+label{display:block;color:#8d93a8;font-size:.85rem;margin:.9rem 0 .25rem}
+input{width:100%;box-sizing:border-box;padding:.85rem 1rem;border-radius:.8rem;border:1px solid #222638;background:#11131c;color:#fff;font:inherit}
+.seg{display:flex;gap:.6rem}.seg label{flex:1;margin:0;text-align:center;padding:.8rem;border-radius:2rem;background:#11131c;color:#fff;border:1px solid #222638}
+.seg input{display:none}.seg input:checked+span{color:#4de3ec;font-weight:700}
+button{margin-top:1.4rem;width:100%;padding:1rem;border:0;border-radius:2rem;background:linear-gradient(90deg,#ee5fa0,#f39a52);color:#fff;font-weight:700;font-size:1.05rem}
+.x{display:none}
+</style></head><body>
+<h1>IMAX Player · Liste ekle</h1>
+<form id="f">
+ <div class="seg"><label><input type="radio" name="type" value="m3u" checked><span>M3U bağlantısı</span></label><label><input type="radio" name="type" value="xt"><span>Xtream</span></label></div>
+ <label>Liste adı</label><input name="name" placeholder="Ev listesi">
+ <div id="m"><label>M3U adresi</label><input name="url" placeholder="http://..." inputmode="url" autocapitalize="off"></div>
+ <div id="x" class="x"><label>Sunucu</label><input name="host" placeholder="http://sunucu:port" inputmode="url" autocapitalize="off"><label>Kullanıcı adı</label><input name="user" autocapitalize="off"><label>Şifre</label><input name="pass" autocapitalize="off"></div>
+ <button>TV'ye gönder</button>
+</form>
+<script>
+var f=document.getElementById('f');
+f.addEventListener('change',function(){var x=f.type.value==='xt';document.getElementById('m').style.display=x?'none':'block';document.getElementById('x').style.display=x?'block':'none'});
+f.addEventListener('submit',function(e){e.preventDefault();fetch('/add',{method:'POST',body:new URLSearchParams(new FormData(f))}).then(function(r){return r.text()}).then(function(t){document.body.innerHTML=t}).catch(function(){alert('Gönderilemedi. TV ile aynı Wi-Fi ağında mısınız?')})});
+</script></body></html>

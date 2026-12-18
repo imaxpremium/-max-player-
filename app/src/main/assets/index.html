@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="aurora"><head><meta charset="utf-8"><title>IMAX Player</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-s" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-q" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></symbol>
+</svg>
+
+<video id="v" autoplay playsinline></video>
+<div id="spin" class="hide"></div>
+<div id="num" class="hide"></div>
+
+<!-- Oynatıcı: alt bilgi + menü -->
+<div id="ctl" class="hide">
+ <div id="ptop"><b id="ctt"></b><span class="xb f" tabindex="0" data-a="pclose">✕</span></div>
+ <div class="ipanel"><img id="il"><div style="flex:1;min-width:0"><b id="in"></b><div id="ip"></div><div id="ib"><i></i></div><small id="tm"></small></div><div id="ic"></div></div>
+ <div class="ctls">
+  <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici ile aç</b><small id="tlxs"></small></span>
+  <span class="tl f" tabindex="0" data-a="popt"><i>♫</i><b>Ses / Altyazı</b><small>Parça ve kalite seç</small></span>
+  <span class="tl f" tabindex="0" data-a="paspect"><i>▭</i><b>Görüntü oranı</b><small id="tlas"></small></span>
+  <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Kanal listesi</b><small>Gezin</small></span>
+  <span class="tl f" tabindex="0" data-a="pepg"><i>▤</i><b>Program rehberi</b><small>Şimdi / sonra</small></span>
+  <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs"></small></span>
+  <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Anında uygulanır</small></span>
+ </div>
+</div>
+<div id="toast" class="hide"></div>
+
+<div id="bd" class="hide"></div>
+<div id="cfg" class="hide"></div>
+<div id="opt" class="drw hide"></div>
+<div id="epg" class="drw hide"></div>
+<div id="exit" class="hide"><div class="dlg"><b>Uygulamadan çıkılsın mı?</b><div class="btns"><span class="btn f" tabindex="0" data-a="stay">Hayır</span><span class="btn f" tabindex="0" data-a="quit">Evet, çık</span></div></div></div>
+<div id="qr" class="hide"><div class="dlg"><b>Telefondan liste ekle</b><p class="m">Telefonunuz TV ile aynı Wi‑Fi ağında olsun. QR kodu okutun, açılan sayfaya liste bilgisini girip gönderin.</p><canvas id="qrc"></canvas><div id="qru" class="acc" style="margin-top:.8rem"></div><div id="qrs" class="m"></div><div class="btns"><span class="btn f" tabindex="0" data-a="close">Kapat</span></div></div></div>
+
+<!-- Üst çubuk -->
+<div id="top" class="hide">
+ <div class="av f" tabindex="0" data-a="cfgopen" id="av">I</div>
+ <div class="pill">
+  <span class="tab f" tabindex="0" data-a="tab" data-t="home"><i>⌂</i>Giriş</span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="live"><i>◉</i>TV</span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="vod"><i>▶</i>Filmler</span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="series"><i>❖</i>Diziler</span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="fav"><i>★</i>Favoriler</span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="rec"><i>↺</i>Son izlenen</span>
+ </div>
+ <span class="rb f" tabindex="0" data-a="search"><svg class="i"><use href="#i-s"/></svg></span>
+ <span class="rb f hn" tabindex="0" data-a="refresh">↻</span>
+ <span class="rb f hn" tabindex="0" data-a="qr"><svg class="i"><use href="#i-q"/></svg></span>
+ <span class="rb f" tabindex="0" data-a="cfgopen">⚙</span>
+ <b id="tclk"></b>
+</div>
+
+<!-- Listeler -->
+<div id="setup" class="scr">
+ <h1>Listeler</h1>
+ <div class="sub">Kendi yayın listenizi ekleyin. Uygulama içerik sağlamaz, yalnızca oynatıcıdır.</div>
+ <div class="box">
+  <div>
+   <div class="seg"><span class="btn f on" tabindex="0" data-a="type" data-t="m3u">M3U bağlantısı</span><span class="btn f" tabindex="0" data-a="type" data-t="xt">Xtream giriş</span></div>
+   <label>Liste adı</label><input readonly id="fn" class="f" placeholder="Ev listesi">
+   <div id="gm"><label>M3U adresi</label><input readonly id="fu" class="f" placeholder="http://..."></div>
+   <div id="gx" class="hide"><label>Sunucu</label><input readonly id="fh" class="f" placeholder="http://sunucu:port"><label>Kullanıcı adı</label><input readonly id="fx" class="f"><label>Şifre</label><input readonly id="fp" class="f" type="password"></div>
+   <span class="btn f" tabindex="0" data-a="add">Listeyi kaydet</span><span class="btn f" tabindex="0" data-a="qr">Telefondan ekle (QR)</span>
+   <div id="st" style="margin-top:1rem;color:var(--ac);font-size:1.2rem"></div>
+  </div>
+  <div><label>Kayıtlı listeler</label><div id="sl"></div></div>
+ </div>
+</div>
+
+<!-- Giriş -->
+<div id="home" class="scr hide">
+ <div id="himg"></div>
+ <div class="hero"><div class="cap" id="hcap"></div><h2 id="htit"></h2>
+  <div class="hb"><span class="pbtn f" tabindex="0" data-a="hplay" id="hplay">▶ İzle</span><span class="cbtn f" tabindex="0" data-a="hnext">›</span></div>
+  <div class="hs" id="hl"></div></div>
+ <div class="cards" id="cards"></div>
+</div>
+
+<!-- Gezinti -->
+<div id="main" class="scr hide m-live">
+ <div class="bh"><div><h1 id="bt">CANLI TV</h1><div class="acc" id="bs"></div></div><input readonly id="q" class="f" placeholder="Ara"></div>
+ <div class="cols">
+  <div id="cw"><div class="lbl">KATEGORİLER</div><nav id="cats"></nav></div>
+  <section id="lw"><div class="lbl" id="ll">KANALLAR</div><div id="list"></div></section>
+  <aside id="pane"></aside>
+ </div>
+</div>
+
+<div id="splash"><img src="img/imax.jpg" alt="IMAX"><p>IMAX Premium dünyasına hoş geldiniz</p></div>
+<script src="app.js"></script>
+</body></html>
