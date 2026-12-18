@@ -284,3 +284,49 @@ label{display:block;color:var(--mut);font-size:1.15rem;margin-bottom:.2rem}
 .hub-info{padding:1rem 1.2rem}
 .hub-info b{display:block;font-size:1.5rem;font-weight:700}
 .hub-info small{display:block;color:var(--mut);font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.2rem}
+/* ---- MOBİL DİKEY MOD (3. Resimdeki Gibi) & ALT MENÜ ---- */
+#mob-home{display:none;flex-direction:column;height:100%;overflow:hidden}
+#tv-home{display:flex;flex-direction:column;height:100%}
+body.mob #mob-home{display:flex}
+body.mob #tv-home,body.mob #himg{display:none!important}
+body.mob .tv-only{display:none!important}
+
+/* Mobil Modda Gezinti Çubuğunu Alta Sabitle */
+body.mob #top{top:auto;bottom:0;padding:.5rem .6rem max(.6rem,env(safe-area-inset-bottom));background:var(--card);border-top:.1rem solid var(--line);z-index:20}
+body.mob #top .pill{background:transparent;padding:0;justify-content:space-around;width:100%}
+body.mob #top .tab{flex-direction:column;gap:.2rem;padding:.4rem .6rem;font-size:1rem;border-radius:1rem;flex:1}
+body.mob #top .tab i{display:block!important;font-size:1.7rem}
+body.mob #top .tab.on{background:transparent;color:#ff4b4b}
+body.mob .scr{padding:max(1rem,env(safe-area-inset-top)) 1.2rem calc(6.2rem + env(safe-area-inset-bottom))}
+body.mob #home{padding-bottom:calc(5.6rem + env(safe-area-inset-bottom))}
+
+/* Mobil Ana Sayfa İçeriği */
+.mh-head{display:flex;align-items:center;justify-content:space-between;padding:.4rem 0 1.2rem;flex:none}
+.mh-user{display:flex;align-items:center;gap:1rem;cursor:pointer}
+.mh-uname{font-size:1.7rem;display:flex;align-items:center;gap:.4rem}
+.mh-btns{display:flex;gap:.7rem}
+.m-ibtn{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--card2);color:var(--tx);display:grid;place-items:center;font-size:1.6rem;cursor:pointer}
+.mh-scroll{flex:1;overflow-y:auto;padding-bottom:1rem}
+
+.mh-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.6rem}
+.mh-slot{aspect-ratio:1;border-radius:1.2rem;background:var(--card);border:.1rem solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;padding:.5rem;text-align:center}
+.mh-slot i{font-style:normal;font-size:2.2rem;color:var(--mut)}
+.mh-slot span{font-size:1.05rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.mh-sec{font-size:1.55rem;font-weight:700;margin:1.2rem 0 .8rem;display:flex;align-items:center;gap:.6rem}
+.mh-sec i{font-style:normal;color:#ff4b4b}
+
+.mh-plats{display:flex;gap:.9rem;overflow-x:auto;padding-bottom:.4rem}
+.plat-card{flex:none;width:11.5rem;height:6.5rem;border-radius:1.2rem;display:grid;place-items:center;font-weight:900;font-size:1.5rem;letter-spacing:.04rem;cursor:pointer;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.35)}
+.pl-netflix{background:#0b0b0b;color:#e50914;border:.1rem solid #262626;font-size:2.4rem}
+.pl-prime{background:#ffffff;color:#00a8e1}
+.pl-disney{background:linear-gradient(135deg,#041e42,#0d47a1);color:#fff}
+.pl-exxen{background:#ffcb05;color:#111}
+.pl-blutv{background:#0a192f;color:#38bdf8;border:.1rem solid #1e3a8a}
+.pl-bein{background:#4a148c;color:#fff}
+.mh-rec{display:flex;gap:1.1rem;overflow-x:auto;padding:.4rem 0}
+.rec-item{flex:none;width:9.5rem;text-align:center;position:relative;cursor:pointer}
+.rec-circle{width:8.6rem;height:8.6rem;margin:0 auto .5rem;border-radius:50%;background:var(--card);border:.12rem solid var(--line);display:grid;place-items:center;overflow:hidden;padding:1rem}
+.rec-circle img{width:100%;height:100%;object-fit:contain}
+.rec-del{position:absolute;top:0;right:.4rem;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--card2);border:.1rem solid var(--line);color:var(--tx);font-size:1.1rem;display:grid;place-items:center;z-index:2}
+.rec-item small{display:block;font-size:1.1rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
