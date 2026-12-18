@@ -114,8 +114,8 @@ function setMini(mini){
 function go(m){
  lg=Date.now();mode=m;
  const hideNav=(m!=='home');
- document.body.classList.toggle('no-bnav',hideNav);
- document.body.classList.toggle('is-playing',m==='play');
+ document.documentElement.classList.toggle('no-bnav',hideNav);
+ document.documentElement.classList.toggle('is-playing',m==='play');
  $('#setup').classList.toggle('hide',m!=='setup');
  $('#home').classList.toggle('hide',m!=='home');
  $('#main').classList.toggle('hide',m!=='ui');
@@ -124,6 +124,7 @@ function go(m){
  else if(streamOn){setMini(true)}
  if(m==='home'){setNav('home');renderHome()}
 }
+
 
 
 function endSplash(){if(!splashOn)return;splashOn=false;const s=$('#splash');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),600)}}
