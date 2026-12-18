@@ -309,20 +309,20 @@ function hideCtl(){clearTimeout(it);if(mode==='play')$('#ctl').classList.add('hi
 function flash(){if(mode!=='play')return;$('#ctl').classList.remove('hide','menu');clearTimeout(it);it=setTimeout(hideCtl,5000)}
 function updTiles(){$('#tlxs').textContent=C.player==='internal'?'Seçici':PL[C.player];$('#tlas').textContent=ASP[C.aspect];
  const f=!!(cur&&S.favs.includes(cur.url));$('#tlfi').textContent=f?'★':'☆';$('#tlfs').textContent=f?'Favorilerde':'Ekle'}
-
 function showInfo(){const c=cur;if(!c)return;const list=curList.length?curList:data.live;const i=list.indexOf(c);
  $('#il').style.visibility=c.logo?'visible':'hidden';$('#il').src=c.logo||'';
- $('#ilive').style.display=c.live?'inline-block':'none';
  $('#ich-num').textContent=(i>=0&&C.numbers?(i+1):'');
  $('#ich-name').textContent=c.name;
+ $('#iprog-time').textContent='';
  $('#in').textContent=c.group;
- $('#ctt').textContent=c.name;
  $('#inext').textContent='';
  $('#ib i').style.width='0';$('#tm').textContent='';updTiles();flash();
  if(c.live)setTimeout(()=>progs(c,2).then(e=>{if(cur!==c||!e.length)return;const n=Date.now()/1000,a=e[0].s<=n?e[0]:null,b=a?e[1]:e[0];
-  if(a){$('#in').textContent=a.t;const rem=Math.max(1,Math.round((a.e-n)/60));$('#tm').textContent=hm(a.s)+' - '+hm(a.e)+'   '+rem+' dk kaldı';
+  if(a){$('#iprog-time').textContent=hm(a.s)+' – '+hm(a.e);$('#in').textContent=a.t;
+   const rem=Math.max(1,Math.round((a.e-n)/60));$('#tm').textContent=rem+' dk kaldı';
    if(!isFinite(v.duration))$('#ib i').style.width=Math.max(0,Math.min(100,(n-a.s)/(a.e-a.s)*100))+'%'}
-  if(b)$('#inext').textContent='Sırada '+hm(b.s)+' '+b.t}),400)}
+  if(b)$('#inext').textContent='Sonra: '+hm(b.s)+'  '+b.t}),400)}
+
 
 function clk(){const t=new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});$('#tclk').textContent=t;$('#ic').textContent=t;const hc=$('#hclk');if(hc)hc.textContent=t}
 setInterval(clk,5000);clk();
