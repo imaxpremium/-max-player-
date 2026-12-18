@@ -91,7 +91,7 @@ let qs='user',lastStall=0,streamOn=false,lg=0,nerr=0,exp='',data={live:[],vod:[]
  tab='home',cat=null,cur=null,curList=[],mode='setup',stype='m3u',hls=null,nb='',tt,it,boot=true,splashOn=true,qrT=0,cfgSec=0;
 let EP={m:new Map(),nm:new Map(),n:0,t:0,busy:0,msg:''};
 let netSpeedMbps=0,isMini=false,radioMode='panel',webRadios=[],usingExo=false;
-const all=()=>data.live.concat(data.vod,data.series);
+
 const hasData=()=>data.live.length||data.vod.length||data.series.length;
 const v=$('#v');
 
