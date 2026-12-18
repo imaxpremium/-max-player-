@@ -10,17 +10,14 @@ body{color:var(--tx);font:1.35rem/1.35 Roboto,"Segoe UI",sans-serif;-webkit-user
 .hide{display:none!important}.sp{flex:1}.m{color:var(--mut)}.acc{color:var(--ac)}
 svg.i{width:1.7rem;height:1.7rem;fill:currentColor}
 
-/* ---- odak (TV kumandası için) ---- */
 .f{outline:none}
 .tv .f:focus{box-shadow:0 0 0 .16rem var(--ac);background:var(--card2)!important}
 
-/* ---- ekranlar ---- */
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:10;
  padding:max(.8rem,env(safe-area-inset-top)) 1.2rem calc(6.4rem + env(safe-area-inset-bottom))}
 #setup{padding-bottom:1.5rem}
 .scr-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:1.5rem}
 
-/* ---- üst başlık ---- */
 .m-header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.4rem 0 1rem;flex:none}
 .mh-left{display:flex;align-items:center;gap:1rem;min-width:0}
 .mh-left b{font-size:1.85rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -28,42 +25,51 @@ svg.i{width:1.7rem;height:1.7rem;fill:currentColor}
 .cbtn{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--card2);color:var(--tx);display:grid;place-items:center;font-size:1.6rem;cursor:pointer}
 .cbtn:active{transform:scale(.94)}
 
-/* ---- video oynatıcı (Mini + Tam Ekran) ---- */
+/* ---- video & radyo oynatıcı ---- */
 #player-box{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
 #v{width:100%;height:100%;object-fit:contain;background:#000}
 
-/* 2. Görseldeki gibi Bölünmüş Mini Oynatıcı */
+#radio-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#1f2333 0%,#090a0f 100%);z-index:31;padding:2rem;text-align:center}
+#rs-cover{width:15rem;height:15rem;border-radius:1.8rem;object-fit:contain;background:var(--card);padding:1rem;box-shadow:0 1rem 3rem rgba(0,0,0,.6);margin-bottom:1.4rem;border:.12rem solid var(--line)}
+#rs-station{font-size:2.1rem;font-weight:800;margin-bottom:.4rem}
+#rs-song{font-size:1.45rem;font-weight:700;margin-bottom:.4rem;max-width:90%}
+#rs-meta{font-size:1.15rem}
+
 #player-box.mini{top:calc(5.2rem + env(safe-area-inset-top));bottom:auto;height:28vh;z-index:20;border-bottom:.1rem solid var(--line)}
+#player-box.mini #rs-cover{width:6.5rem;height:6.5rem;margin-bottom:.4rem;padding:.4rem}
+#player-box.mini #rs-station{font-size:1.4rem}#player-box.mini #rs-song{font-size:1.15rem}
 body.has-mini #main{padding-top:calc(5.2rem + 28vh + env(safe-area-inset-top))}
 body.has-mini #main-hdr{position:fixed;top:max(.6rem,env(safe-area-inset-top));left:1.2rem;right:1.2rem;z-index:22;background:var(--bg)}
-#v-mini-ctrls{position:absolute;right:.8rem;bottom:.8rem;display:flex;gap:.6rem;z-index:25}
+#v-mini-ctrls{position:absolute;right:.8rem;bottom:.8rem;display:flex;gap:.6rem;z-index:33}
 .vm-btn{width:3.2rem;height:3.2rem;border-radius:.7rem;background:rgba(0,0,0,.65);border:.08rem solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;font-size:1.5rem;cursor:pointer}
 
-/* Tam Ekran Alt Bilgi + Kontrol Barı */
-#ctl{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:3.5rem 1.8rem max(1.2rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.8) 30%,rgba(0,0,0,.96) 100%)}
+#skip-intro{position:fixed;right:1.6rem;bottom:13.5rem;z-index:36;padding:.75rem 1.4rem;border-radius:2rem;background:rgba(20,22,30,.92);border:.14rem solid var(--ac);color:#fff;font-weight:700;font-size:1.2rem;cursor:pointer;box-shadow:0 .4rem 1.5rem rgba(0,0,0,.6)}
+
+/* Tam Ekran Alt Bilgi + Sarma Barı */
+#ctl{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:3.5rem 1.8rem max(1.2rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 30%,rgba(0,0,0,.97) 100%)}
 #ctl .ipanel{display:flex;align-items:center;gap:1.2rem}
 #ctl #il{width:5.2rem;height:5.2rem;object-fit:contain;flex:none;border-radius:.8rem}
-#ctl .imain{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+#ctl .imain{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35rem}
 #ctl .itop-row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
 #ctl #ich-num{color:var(--ac);font-size:1.65rem;font-weight:800}
 #ctl #ich-name{color:#fff;font-size:1.75rem;font-weight:800}
 #ctl .tbadge{padding:.2rem .55rem;border-radius:.4rem;background:rgba(255,255,255,.15);color:#eef2ff;font-size:1rem;font-weight:600}
 #ctl .iprog-row{display:flex;align-items:center;gap:.7rem;font-size:1.2rem;color:#d0d5e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ctl .iprog-row b{font-weight:500;color:#fff;overflow:hidden;text-overflow:ellipsis}
-#ctl .ibar-wrap{display:flex;align-items:center;gap:1rem}
-#ctl #ib{flex:1;height:.36rem;background:rgba(255,255,255,.22);border-radius:.3rem;overflow:hidden}
-#ctl #ib i{display:block;background:var(--ac);height:100%;width:0}
+#ctl .ibar-wrap{display:flex;align-items:center;gap:1rem;padding:.35rem 0}
+#ctl #ib{flex:1;height:.65rem;background:rgba(255,255,255,.25);border-radius:.4rem;overflow:hidden;cursor:pointer;position:relative}
+#ctl #ib i{display:block;background:var(--ac);height:100%;width:0;pointer-events:none}
 #ctl #tm{color:#b8bfd1;font-size:1.05rem;white-space:nowrap}
 #ctl #ic{color:#fff;font-size:1.9rem;font-weight:700}
 #ctl #inext{color:#aeb6c8;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ctl .ctls{display:none;gap:.75rem;overflow-x:auto;padding:.8rem 0 0;margin-top:.6rem}
+#ctl .ctls{display:none;gap:.75rem;overflow-x:auto;padding:.8rem 0 0;margin-top:.5rem}
 #ctl.menu .ctls{display:flex}
-#ctl .tl{flex:none;width:8rem;padding:.9rem .4rem;border-radius:1rem;background:rgba(26,28,36,.92);border:.08rem solid rgba(255,255,255,.12);text-align:center;cursor:pointer}
+#ctl .tl{flex:none;width:8.2rem;padding:.9rem .4rem;border-radius:1rem;background:rgba(26,28,36,.92);border:.08rem solid rgba(255,255,255,.12);text-align:center;cursor:pointer}
 #ctl .tl i{display:block;font-style:normal;font-size:1.75rem;margin-bottom:.3rem;color:#fff}
 #ctl .tl b{display:block;font-size:1.05rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ctl .tl small{display:block;font-size:.9rem;color:var(--mut)}
 
-/* ---- alt navigasyon barı (3, 5, 6, 7. Görseller) ---- */
+/* ---- alt navigasyon barı ---- */
 #bnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:#111217;border-top:.08rem solid var(--line);padding:.4rem .2rem max(.4rem,env(safe-area-inset-bottom))}
 .ntab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.35rem .1rem;color:var(--mut);font-size:.82rem;font-weight:700;cursor:pointer;border-radius:1.4rem;position:relative}
 .ntab i{font-style:normal;font-size:1.55rem}
@@ -90,10 +96,10 @@ body.has-mini #main-hdr{position:fixed;top:max(.6rem,env(safe-area-inset-top));l
 .rec-del{position:absolute;top:0;right:.3rem;width:2rem;height:2rem;border-radius:50%;background:var(--card2);font-size:1rem;display:grid;place-items:center}
 .rec-item small{display:block;font-size:1.05rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---- 2. ve 3. GÖRSEL: CANLI TV & KATEGORİ KARTLARI ---- */
+/* ---- canlı tv, kategoriler, spor bülteni ---- */
 #search-bar{display:flex;gap:.6rem;margin-bottom:.8rem;flex:none}
 #search-bar input{margin:0}
-#live-cat-bar,.cat-dd{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.2rem;margin:.6rem 0 .8rem;border-radius:1.4rem;background:var(--card);border:.12rem solid var(--ac);cursor:pointer;flex:none}
+#live-cat-bar,.cat-dd{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.2rem;margin:.5rem 0 .8rem;border-radius:1.4rem;background:var(--card);border:.12rem solid var(--ac);cursor:pointer;flex:none}
 #live-cat-bar i,.cat-dd i{font-style:normal;color:var(--ac);margin-right:.5rem}
 
 .cat-row{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.3rem;margin-bottom:.65rem;border-radius:1.1rem;background:var(--card);border:.08rem solid var(--line);cursor:pointer}
@@ -102,7 +108,6 @@ body.has-mini #main-hdr{position:fixed;top:max(.6rem,env(safe-area-inset-top));l
 .cat-row-l b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-cnt{color:var(--mut);font-weight:700;font-size:1.2rem}
 
-/* 2. Görseldeki Kanal Kartları */
 .ch{display:flex;align-items:center;gap:1.1rem;padding:.9rem 1.1rem;margin-bottom:.65rem;border-radius:1.1rem;background:var(--card);border:.1rem solid var(--line);cursor:pointer}
 .ch.now{border-color:var(--ac);background:rgba(229,45,39,.12)}
 .lg{width:4.8rem;height:4.8rem;border-radius:.8rem;background:var(--bg2);display:grid;place-items:center;position:relative;overflow:hidden;flex:none;font-weight:800;font-size:1.5rem}
@@ -114,14 +119,19 @@ body.has-mini #main-hdr{position:fixed;top:max(.6rem,env(safe-area-inset-top));l
 .ch .fav-star{font-size:1.6rem;color:var(--mut);padding:.3rem}
 .ch .fav-star.on{color:#ffcb05}
 
-/* ---- 7. GÖRSEL: FİLMLER & DİZİLER ---- */
+/* Günün Maçları Kartları */
+.match-card{padding:1.1rem 1.2rem;margin-bottom:.75rem;border-radius:1.2rem;background:var(--card);border:.1rem solid var(--line);cursor:pointer}
+.mc-top{display:flex;justify-content:space-between;align-items:center;font-size:1.05rem;color:var(--mut);margin-bottom:.5rem}
+.mc-live{background:var(--ac);color:#fff;padding:.15rem .6rem;border-radius:.4rem;font-weight:800;font-size:.95rem}
+.mc-teams{font-size:1.45rem;font-weight:800;margin-bottom:.45rem}
+.mc-ch{display:flex;align-items:center;justify-content:space-between;font-size:1.15rem;color:#38bdf8;font-weight:600}
+
+/* ---- filmler & diziler ---- */
 #vod-top-sec{flex:none;margin-bottom:.4rem}
 .vts-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem;font-size:1.25rem}
 .vts-row{display:flex;gap:.9rem;overflow-x:auto;padding-bottom:.4rem}
 .vts-card{flex:none;width:10.5rem;cursor:pointer}
-.vts-card .pi{padding-top:145%}
-.vts-card .pt{font-size:1.1rem}
-
+.vts-card .pi{padding-top:145%}.vts-card .pt{font-size:1.1rem}
 .grid-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem .9rem}
 @media(min-width:700px){.grid-list{grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}}
 .pc{cursor:pointer}
@@ -130,26 +140,24 @@ body.has-mini #main-hdr{position:fixed;top:max(.6rem,env(safe-area-inset-top));l
 .pi .z{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;color:var(--mut)}
 .pt{margin-top:.45rem;font-size:1.15rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---- 6. GÖRSEL: KEŞFET MENÜSÜ ---- */
+/* ---- keşfet & çekmece & ayarlar ---- */
 .exp-row{display:flex;align-items:center;gap:1.2rem;padding:1.1rem .6rem;border-bottom:.06rem solid rgba(255,255,255,.05);cursor:pointer}
 .exp-row i{width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:1.6rem}
 .ei-pink{background:rgba(236,72,153,.2);color:#f472b6}.ei-purp{background:rgba(139,92,246,.2);color:#a78bfa}
 .ei-cyan{background:rgba(6,182,212,.2);color:#22d3ee}.ei-gold{background:rgba(234,179,8,.2);color:#facc15}
 .ei-red{background:rgba(239,68,68,.2);color:#f87171}.ei-blue{background:rgba(59,130,246,.2);color:#60a5fa}
 .ei-green{background:rgba(34,197,94,.2);color:#4ade80}.ei-viol{background:rgba(168,85,247,.2);color:#c084fc}
-.exp-row b{font-size:1.35rem;letter-spacing:.03rem}
+.exp-row b{font-size:1.35rem}
 
-/* ---- 4. GÖRSEL: ALTTAN AÇILIR KATEGORİ ÇEKMECESİ ---- */
 .sheet{position:fixed;left:0;right:0;bottom:0;top:15%;z-index:45;background:var(--bg2);border-top-left-radius:1.8rem;border-top-right-radius:1.8rem;padding:1rem 1.4rem;display:flex;flex-direction:column;border-top:.12rem solid var(--line)}
 .sh-handle{width:4rem;height:.4rem;border-radius:.3rem;background:var(--mut);margin:0 auto .8rem;opacity:.5}
 .sh-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;font-size:1.6rem}
 #cat-sheet-list{flex:1;overflow-y:auto}
 
-/* ---- formlar / ayarlar / diyaloglar ---- */
 h1{font-size:2.3rem;font-weight:800}.sub{color:var(--mut);margin-bottom:1rem;font-size:1.15rem}
 .box{display:flex;flex-direction:column;gap:1.2rem;flex:1;overflow-y:auto}
-.seg{display:flex;gap:.7rem;margin-bottom:1rem}
-.btn{display:inline-block;padding:.65rem 1.4rem;border-radius:2rem;background:var(--card);border:.1rem solid var(--line);cursor:pointer;margin:0 .4rem .4rem 0;font-weight:600}
+.seg{display:flex;gap:.7rem;margin-bottom:.8rem;flex:none}
+.btn{display:inline-block;padding:.65rem 1.3rem;border-radius:2rem;background:var(--card);border:.1rem solid var(--line);cursor:pointer;margin:0 .4rem .4rem 0;font-weight:600}
 .btn.on{border-color:var(--ac);background:var(--acs);color:#fff}
 input{width:100%;padding:.75rem 1.1rem;margin-bottom:.8rem;border-radius:1rem;border:.1rem solid var(--line);background:var(--card);color:var(--tx);font:inherit;-webkit-user-select:text;user-select:text}
 label{display:block;color:var(--mut);font-size:1.1rem;margin-bottom:.25rem}
@@ -157,6 +165,7 @@ label{display:block;color:var(--mut);font-size:1.1rem;margin-bottom:.25rem}
 .row b{display:block}.row small{display:block;color:var(--mut);font-size:1.05rem}
 .val{display:flex;align-items:center;gap:.6rem}.val em{font-style:normal;color:var(--ac);font-weight:700}
 .ar{padding:.2rem .75rem;border-radius:1rem;background:var(--card2)}
+.disclaimer-box{padding:1.2rem;border-radius:1rem;background:var(--card);border:.08rem solid var(--line);color:var(--mut);font-size:1.15rem;line-height:1.5;margin-top:.8rem}
 
 #cfg{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;padding:1.2rem}
 .sh{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}.sh b{font-size:2rem}.lg0{width:3.4rem;height:3.4rem;border-radius:.8rem}
@@ -168,6 +177,7 @@ label{display:block;color:var(--mut);font-size:1.1rem;margin-bottom:.25rem}
 #bd{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
 .drw{position:fixed;top:0;right:0;bottom:0;width:34rem;max-width:100%;overflow-y:auto;z-index:45;background:var(--bg2);border-left:.15rem solid var(--ac);padding:1.2rem}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.g{color:var(--ac);font-size:1.15rem;font-weight:700;margin:.9rem 0 .4rem;text-transform:uppercase}
 .ep{padding:.6rem .8rem;border-radius:.8rem;margin-bottom:.35rem;display:flex;gap:.9rem;background:var(--card)}
 .ep.cur{border-left:.3rem solid var(--ac);background:var(--acs)}.ep time{color:var(--ac);font-size:1.05rem;flex:none;width:8.5rem}
 #exit,#qr{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}
