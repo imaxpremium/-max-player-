@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="aurora"><head><meta charset="utf-8"><title>IMAX Player</title>
+<html lang="tr" data-theme="dayi"><head><meta charset="utf-8"><title>IMAX Player</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute">
@@ -11,61 +11,50 @@
 <div id="spin" class="hide"></div>
 <div id="num" class="hide"></div>
 
-<!-- Oynatıcı: alt bilgi + dokunmatik kontroller + menü -->
-<!-- Oynatıcı: alt bilgi + dokunmatik kontroller + menü -->
+<!-- 1. RESİMDEKİ GİBİ PROFESYONEL OYNATICI BARI -->
 <div id="ctl" class="hide">
-  <div id="ptop">
-    <b id="ctt"></b>
-    <span class="xb f" tabindex="0" data-a="phide" title="Menüyü Gizle">⌄</span>
-    <span class="xb xexit f" tabindex="0" data-a="pclose" title="Yayından Çık">✕</span>
+ <div class="ipanel">
+  <img id="il">
+  <div class="imain">
+   <div class="itop-row">
+    <span id="ich-num"></span>
+    <span id="ich-name"></span>
+    <span class="tbadge" id="tb-res">--</span>
+    <span class="tbadge" id="tb-fps">-- fps</span>
+    <span class="tbadge" id="tb-aud">AAC Stereo</span>
+    <span class="tbadge" id="tb-spd">0.0 Mb/sn</span>
+   </div>
+   <div class="iprog-row">
+    <span id="iprog-time"></span>
+    <b id="in"></b>
+   </div>
+   <div class="ibar-wrap">
+    <div id="ib"><i></i></div>
+    <small id="tm"></small>
+    <span id="ic"></span>
+   </div>
+   <div id="inext"></div>
   </div>
+ </div>
 
-  <div id="touch-zap">
-    <span class="tz-btn f" tabindex="0" data-a="zprev">‹ Önceki Kanal</span>
-    <span class="tz-btn f" tabindex="0" data-a="znext">Sonraki Kanal ›</span>
-  </div>
-
-  <div class="ipanel">
-    <img id="il">
-    <div class="imain">
-      <div class="itop-row">
-        <span class="live-badge" id="ilive">CANLI</span>
-        <span id="ich-num"></span>
-        <span id="ich-name"></span>
-      </div>
-      <b id="in"></b>
-      <div id="ib"><i></i></div>
-      <div class="ibot-row">
-        <small id="tm"></small>
-        <small id="inext"></small>
-      </div>
-    </div>
-    <div class="iright">
-      <div class="ic-top"><span class="iptv-tag">IPTV</span><span id="ic"></span></div>
-      <div id="tech-badges">
-        <span class="tbadge" id="tb-res">--</span>
-        <span class="tbadge" id="tb-fps">-- fps</span>
-        <span class="tbadge" id="tb-spd">0.0 Mbps</span>
-        <span class="tbadge" id="tb-aud">Stereo</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="ctls">
-    <span class="tl f" tabindex="0" data-a="zprev"><i>‹</i><b>Önceki Kanal</b><small>Kanal -1</small></span>
-    <span class="tl f" tabindex="0" data-a="znext"><i>›</i><b>Sonraki Kanal</b><small>Kanal +1</small></span>
-    <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Kanal listesi</b><small>Gezin</small></span>
-    <span class="tl f" tabindex="0" data-a="pepg"><i>▤</i><b>Program rehberi</b><small>Şimdi / sonra</small></span>
-    <span class="tl f" tabindex="0" data-a="popt"><i>♪</i><b>Ses / Kalite</b><small>Parça seç</small></span>
-    <span class="tl f" tabindex="0" data-a="paspect"><i>◰</i><b>Görüntü oranı</b><small id="tlas"></small></span>
-    <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs"></small></span>
-    <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici aç</b><small id="tlx"></small></span>
-    <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Uygula</small></span>
-  </div>
+ <div class="ctls" id="p-ctls">
+  <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Kanallar</b><small>Liste</small></span>
+  <span class="tl f" tabindex="0" data-a="pepg"><i>▤</i><b>TV rehberi</b><small>Akış</small></span>
+  <span class="tl f" tabindex="0" data-a="phome"><i>⌂</i><b>Ana Menü</b><small>IMAX</small></span>
+  <span class="tl f" tabindex="0" data-a="pvod"><i>❖</i><b>Filmler...</b><small>Arşiv</small></span>
+  <span class="tl f" tabindex="0" data-a="ppause"><i id="tlpi">❚❚</i><b id="tlpt">Duraklat</b><small>Canlı</small></span>
+  <span class="tl f" tabindex="0" data-a="preload"><i>↻</i><b>Yeniden...</b><small>Yükle</small></span>
+  <span class="tl f" tabindex="0" data-a="zprev"><i>⏮</i><b>Önceki</b><small>Kanal -1</small></span>
+  <span class="tl f" tabindex="0" data-a="znext"><i>⏭</i><b>Sonraki</b><small>Kanal +1</small></span>
+  <span class="tl f" tabindex="0" data-a="popt"><i>♫</i><b>Ses</b><small id="tlas2">Parça</small></span>
+  <span class="tl f" tabindex="0" data-a="paspect"><i>▭</i><b>Görüntü</b><small id="tlas"></small></span>
+  <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs"></small></span>
+  <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Diğer oy...</b><small>Harici</small></span>
+  <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Menü</small></span>
+ </div>
 </div>
 
 <div id="toast" class="hide"></div>
-
 <div id="bd" class="hide"></div>
 <div id="cfg" class="hide"></div>
 <div id="opt" class="drw hide"></div>
@@ -73,27 +62,20 @@
 <div id="exit" class="hide"><div class="dlg"><b>Uygulamadan çıkılsın mı?</b><div class="btns"><span class="btn f" tabindex="0" data-a="stay">Hayır</span><span class="btn f" tabindex="0" data-a="quit">Evet, çık</span></div></div></div>
 <div id="qr" class="hide"><div class="dlg"><b>Telefondan liste ekle</b><p class="m">Telefonunuz TV ile aynı Wi‑Fi ağında olsun. QR kodu okutun, açılan sayfaya liste bilgisini girip gönderin.</p><canvas id="qrc"></canvas><div id="qru" class="acc" style="margin-top:.8rem"></div><div id="qrs" class="m"></div><div class="btns"><span class="btn f" tabindex="0" data-a="close">Kapat</span></div></div></div>
 
-<!-- Üst / Alt Çubuk (Mobilde alta geçer, TV'de üstte kalır) -->
+<!-- Mobil Alt Menü Çubuğu -->
 <div id="top" class="hide">
- <div class="av f tv-only" tabindex="0" data-a="cfgopen" id="av">I</div>
  <div class="pill">
   <span class="tab f" tabindex="0" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="live"><i>◉</i><span>Canlı TV</span></span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="live"><i>◉</i><span>Canlı</span></span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="epg"><i>▤</i><span>TV rehberi</span></span>
   <span class="tab f" tabindex="0" data-a="tab" data-t="vod"><i>▶</i><span>Filmler</span></span>
   <span class="tab f" tabindex="0" data-a="tab" data-t="series"><i>❖</i><span>Diziler</span></span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="fav"><i>★</i><span>Favoriler</span></span>
-  <span class="tab f tv-only" tabindex="0" data-a="tab" data-t="rec"><i>↺</i><span>Son izlenen</span></span>
  </div>
- <span class="rb f tv-only" tabindex="0" data-a="search"><svg class="i"><use href="#i-s"/></svg></span>
- <span class="rb f tv-only" tabindex="0" data-a="refresh">↻</span>
- <span class="rb f tv-only" tabindex="0" data-a="qr"><svg class="i"><use href="#i-q"/></svg></span>
- <span class="rb f tv-only" tabindex="0" data-a="cfgopen">⚙</span>
- <b id="tclk" class="tv-only"></b>
 </div>
 
-<!-- Listeler -->
+<!-- Listeler (Kurulum) -->
 <div id="setup" class="scr">
- <h1>Listeler</h1>
+ <h1>Oynatma Listeleri</h1>
  <div class="sub">Kendi yayın listenizi ekleyin. Uygulama içerik sağlamaz, yalnızca oynatıcıdır.</div>
  <div class="box">
   <div>
@@ -108,83 +90,120 @@
  </div>
 </div>
 
-<!-- Ana Sayfa (Hem Mobil Dikey hem TV Yatay Destekli) -->
+<!-- Mobil Dikey Ana Sayfa -->
 <div id="home" class="scr hide">
- <div id="himg"></div>
- 
- <!-- MOBİL GÖRÜNÜM (3. Resimdeki gibi) -->
  <div id="mob-home">
   <div class="mh-head">
    <div class="mh-user" data-a="home" data-t="lists">
     <div class="av" id="mav">I</div>
-    <div>
-     <small class="m">Hoş Geldiniz,</small>
-     <div class="mh-uname"><b id="muname">IMAX</b> <span>⌄</span></div>
-    </div>
+    <div><small class="m">Hoş Geldiniz,</small><div class="mh-uname"><b id="muname">IMAX Player</b> <span>⌄</span></div></div>
    </div>
    <div class="mh-btns">
-    <span class="m-ibtn" data-a="uimode" title="TV / Mobil Modu Değiştir">📺</span>
+    <span class="m-ibtn" data-a="uimode" title="TV Moduna Geç">📺</span>
     <span class="m-ibtn" data-a="search"><svg class="i"><use href="#i-s"/></svg></span>
     <span class="m-ibtn" data-a="cfgopen">⚙</span>
    </div>
   </div>
-
   <div class="mh-scroll">
-   <!-- Hızlı Kısayol Slotları -->
    <div class="mh-slots" id="mh-slots"></div>
-
-   <!-- Platformlar -->
    <div class="mh-sec"><i>❐</i> Platformlar</div>
    <div class="mh-plats" id="mh-plats"></div>
-
-   <!-- Son İzlenen Kanallar -->
    <div class="mh-sec"><i>◉</i> Son İzlenen Kanallar</div>
    <div class="mh-rec" id="mh-rec-live"></div>
-
-   <!-- Son İzlenen Filmler / Diziler -->
    <div class="mh-sec"><i>▶</i> Son İzlenen Filmler & Diziler</div>
    <div class="mh-rec" id="mh-rec-vod"></div>
   </div>
  </div>
-
- <!-- TV / TABLET YATAY GÖRÜNÜM -->
- <div id="tv-home">
-  <div class="hub-top">
-   <div class="hub-brand">
-    <img src="img/logo.png" class="hub-logo" onerror="this.style.display='none'">
-    <div>
-     <div class="hub-title">IMAX PREMIUM</div>
-     <div class="hub-sub" id="hl"></div>
-    </div>
-   </div>
-   <div class="hub-actions">
-    <span class="rb f" tabindex="0" data-a="uimode" title="Mobil Dikey Moda Geç">📱</span>
-    <span class="rb f" tabindex="0" data-a="search" title="Ara"><svg class="i"><use href="#i-s"/></svg></span>
-    <span class="rb f" tabindex="0" data-a="home" data-t="lists" title="Listeler">⇄</span>
-    <span class="rb f" tabindex="0" data-a="refresh" title="Yenile">↻</span>
-    <span class="rb f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</span>
-    <div class="hub-clock-box">
-     <div id="hclk">19:18</div>
-     <small id="hexp"></small>
-    </div>
-   </div>
-  </div>
-  <div class="hub-greet">
-   <h2 id="hgreet">İyi akşamlar</h2>
-   <div id="hdate"></div>
-  </div>
-  <div class="hub-main-cards" id="hub-grid"></div>
-  <div class="cards" id="cards"></div>
- </div>
 </div>
 
-<!-- Gezinti -->
+<!-- Ana Gezinti (TV Dayi Player + Mobil Bölünmüş Ekran) -->
 <div id="main" class="scr hide m-live">
- <div class="bh"><div><h1 id="bt">CANLI TV</h1><div class="acc" id="bs"></div></div><input readonly id="q" class="f" placeholder="Ara"></div>
- <div class="cols">
-  <div id="cw"><div class="lbl">KATEGORİLER</div><nav id="cats"></nav></div>
-  <section id="lw"><div class="lbl" id="ll">KANALLAR</div><div id="list"></div></section>
-  <aside id="pane"></aside>
+ <!-- TV Sol Katmanlı Kenar Çubuğu (14. Resimdeki gibi) -->
+ <div id="tv-sidebar">
+  <div class="tvs-brand"><img src="img/logo.png" onerror="this.style.display='none'"><b>IMAX Player</b></div>
+  <div class="tvs-item f" tabindex="0" data-a="search"><i>🔍</i><span>Ara</span></div>
+  <div class="tvs-item f on" tabindex="0" data-a="tab" data-t="live"><i>📺</i><span>TV</span></div>
+  <div class="tvs-item f" tabindex="0" data-a="tab" data-t="vod"><i>🎬</i><span>Filmler ve Diziler</span></div>
+  <div class="tvs-item f" tabindex="0" data-a="tab" data-t="fav"><i>★</i><span>Favoriler</span></div>
+  <div class="tvs-item f" tabindex="0" data-a="tab" data-t="rec"><i>↺</i><span>Son izlenenler</span></div>
+  <div class="tvs-item f" tabindex="0" data-a="home" data-t="lists"><i>☰</i><span>Listeler</span></div>
+  <div class="sp"></div>
+  <div class="tvs-item f" tabindex="0" data-a="uimode"><i>📱</i><span>Mobil Mod</span></div>
+  <div class="tvs-item f" tabindex="0" data-a="cfgopen"><i>⚙</i><span>Ayarlar</span></div>
+ </div>
+
+ <!-- Mobil Üst Canlı Yayın Bilgi Barı -->
+ <div id="mob-now-bar">
+  <div class="mnb-ch" id="mnb-ch"></div>
+  <div class="mnb-row"><b id="mnb-prog"></b><small id="mnb-rem" class="m"></small></div>
+  <div class="pb on"><u id="mnb-pb"></u></div>
+  <div class="mnb-pills">
+   <span class="mnb-pill on" data-a="mnav" data-t="list">Kanallar</span>
+   <span class="mnb-pill" data-a="mnav" data-t="epg">TV rehberi</span>
+   <span class="mnb-pill" data-a="mnav" data-t="full">⛶ Tam ekran</span>
+   <span class="mnb-pill" data-a="search">🔍 Ara</span>
+  </div>
+ </div>
+
+ <!-- Film & Dizi Sinematik Vitrin (7. ve 8. Resimdeki gibi) -->
+ <div id="vod-showcase" class="hide">
+  <div id="vs-bg"></div>
+  <div class="vs-top">
+   <div class="vs-title-bar">
+    <span>🎬 Filmler ve Diziler</span>
+    <span class="vs-pill f on" tabindex="0" data-a="tab" data-t="vod">Filmler</span>
+    <span class="vs-pill f" tabindex="0" data-a="tab" data-t="series">Diziler</span>
+   </div>
+   <input readonly id="q-vod" class="f" placeholder="🔍 Film veya dizi adı...">
+  </div>
+  <div class="vs-hero">
+   <h2 id="vs-name"></h2>
+   <div class="vs-meta" id="vs-meta"></div>
+   <p class="vs-desc" id="vs-desc"></p>
+   <div class="vs-btns">
+    <span class="vs-play f" tabindex="0" data-a="vsplay">▶ Şimdi izle</span>
+    <span class="vs-fav f" tabindex="0" data-a="vsfav">♡ Favori</span>
+   </div>
+  </div>
+ </div>
+
+ <!-- Sağ / Ana İçerik Alanı -->
+ <div id="work-area">
+  <!-- TV Canlı Üst Önizleme + Program Özeti (12. ve 13. Resimdeki gibi) -->
+  <div id="tv-live-top">
+   <div id="tv-pip-box" class="f" tabindex="0" data-a="pfull" title="Tam Ekran Yap">
+    <span class="pip-res" id="pip-res">1080p</span>
+    <span class="pip-hint">Tam ekran için tıkla</span>
+   </div>
+   <div id="tv-prog-detail">
+    <div class="tpd-head">
+     <div>
+      <div class="tpd-ch" id="tpd-ch"></div>
+      <h2 id="tpd-title"></h2>
+      <div class="tpd-time" id="tpd-time"></div>
+     </div>
+     <div class="tpd-ring"><span id="tpd-rem">-- dk</span></div>
+     <div id="tv-clk">22:58</div>
+    </div>
+    <p id="tpd-desc"></p>
+    <div class="tpd-tabs">
+     <span class="tpd-tab on">TV rehberi</span>
+     <span class="tpd-tab f" tabindex="0" data-a="pepg">Tam Akış</span>
+    </div>
+   </div>
+  </div>
+
+  <!-- Alt Kısım: Kategoriler + Kanal / EPG Çizelgesi -->
+  <div class="bh" id="std-bh"><div><h1 id="bt">CANLI TV</h1><div class="acc" id="bs"></div></div><input readonly id="q" class="f" placeholder="Ara"></div>
+  <div class="cols">
+   <div id="cw"><div class="lbl" id="clbl">GRUPLAR</div><nav id="cats"></nav></div>
+   <section id="lw">
+    <div class="epg-timeline-head" id="epg-thead">
+     <span>Bugün</span><span id="et-t1">Şimdi</span><span id="et-t2">+30 dk</span><span id="et-t3">+1 sa</span>
+    </div>
+    <div id="list"></div>
+   </section>
+  </div>
  </div>
 </div>
 
