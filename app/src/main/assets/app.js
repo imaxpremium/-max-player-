@@ -241,12 +241,11 @@ function killHls(){if(hls){hls.destroy();hls=null}}
 function loadHlsJs(cb){
  if(window.Hls)return cb(1);
  const s=document.createElement('script');
- s.src='https://cloudflare.com' + '/ajax/libs/hls.js/1.5.13/hls.min.js';
+ s.src='https://cdnjs.cloudflare.' + 'com/ajax/libs/hls.js/1.5.13/hls.min.js';
  s.onload=()=>cb(1);
  s.onerror=()=>cb(0);
  document.head.appendChild(s);
 }
-
 let zt=0,wd=0,tok=0,stl=0;
 function touchRecent(c){cur=c;S.recent=[c.url].concat(S.recent.filter(u=>u!==c.url)).slice(0,30);clearTimeout(window._sv);window._sv=setTimeout(save,1500)}
 function startPlay(c){if(C.player!=='internal'&&AT&&AT.openExternal){openExt(c,C.player,true);return}play(c,0)}
