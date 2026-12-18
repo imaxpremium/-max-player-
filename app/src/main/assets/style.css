@@ -192,3 +192,22 @@ label{display:block;color:var(--mut);font-size:1.1rem;margin-bottom:.25rem}
 #splash img{width:55vh;max-width:78vw;border-radius:1.4rem}
 #splash p{margin-top:1.5rem;font-size:1.8rem;color:#cfe6ff}
 body.exo-on,body.exo-on #player-box,body.exo-on #v{background:transparent!important}
+/* ==== EXOPLAYER GÖRÜNTÜ PERDESİ, ALT BOŞLUK VE MOBİL IZGARASI DÜZELTMESİ ==== */
+/* 1. ExoPlayer aktifken tüm arka planları şeffaf yap ki 4K görüntü görünsün */
+body.exo-on,body.exo-on html{background:transparent!important}
+body.exo-on.is-playing .scr{display:none!important}
+body.exo-on #player-box{background:transparent!important}
+
+/* 2. Alt bar gizliyken alttaki siyah boşluğu sıfırla, tam ekran yap */
+body.no-bnav .scr{padding-bottom:.6rem!important}
+
+/* 3. Üst başlıkta (Canlı TV / Diziler) yazı kesilmesini önle */
+.mh-left{flex:1!important;min-width:0!important}
+.mh-left b{font-size:1.55rem!important}
+.cbtn{width:3.2rem!important;height:3.2rem!important;font-size:1.4rem!important}
+
+/* 4. Film ve Dizi posterlerinin mobil ekrana tam sığması (taşmayı önler) */
+.grid-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.9rem .65rem!important;width:100%!important}
+.pc,.pi,.pt{min-width:0!important;width:100%!important}
+.vts-row{max-width:100%!important}
+.vts-card{width:9.5rem!important}
