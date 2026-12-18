@@ -1,11 +1,12 @@
 'use strict';
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp)sp.remove()},3500);
 const $=s=>document.querySelector(s),$$=s=>Array.prototype.slice.call(document.querySelectorAll(s));
-const AT=window.AndroidTV,VER='4.5.0';
+const AT=window.AndroidTV,VER='5.0.0';
+const hasExo=!!(AT&&AT.hasExo&&AT.hasExo());
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= Ayarlar ================= */
-const DEF={theme:'imax',accent:'red',fs:100,numbers:1,player:'internal',engine:'auto',qm:'max',aspect:'fit',buf:10,
+const DEF={theme:'mert',accent:'red',fs:100,numbers:1,player:'internal',engine:'exo',qm:'max',aspect:'fit',buf:10,
  epgOn:1,epgUrl:'',epgShift:0,epgHrs:6,resume:0,confirmExit:1,autoNextEp:1};
 let S;try{S=JSON.parse(localStorage.imax||localStorage.iptv)}catch(e){}
 S=S||{};S.lists=S.lists||[];S.favs=S.favs||[];S.recent=S.recent||[];S.cfg=Object.assign({},DEF,S.cfg||{});
@@ -25,9 +26,8 @@ const THEMES={
  amoled:'AMOLED Siyah',
  light:'Açık Tema'
 };
-
-const PL={internal:'Dahili Hızlı Oynatıcı',vlc:'VLC (4K / HEVC Önerilen)',mx:'MX Player (4K / Donanım)',sys:'ExoPlayer / Sistem Seçici'};
-const ENG={auto:'Otomatik (Düşük Gecikme)',hls:'hls.js (Hızlı)',native:'Yerel Donanım (HTML5)'};
+const PL={internal:'Dahili Oynatıcı (ExoPlayer 4K)',vlc:'VLC Player',mx:'MX Player',sys:'Sistem Seçici'};
+const ENG={exo:'Media3 ExoPlayer (4K / HEVC)',auto:'Otomatik (Web)',hls:'hls.js',native:'HTML5'};
 const ASP={fit:'Ekrana sığdır',fill:'Doldur (esnet)',zoom:'Yakınlaştır (kırp)'};
 const onoff=v=>v?'Açık':'Kapalı';
 const plName=k=>PL[k]+((k==='vlc'||k==='mx')&&AT&&AT.hasApp&&!AT.hasApp(k)?' (yüklü değil)':'');
@@ -37,11 +37,11 @@ const RW={
  accent:['Vurgu rengi',Object.keys(ACC),k=>ACC[k][0]],
  fs:['Yazı boyutu',[85,95,100,115,130],v=>'%'+v],
  numbers:['Kanal numaraları',[1,0],onoff],
- player:['Varsayılan Oynatıcı',['internal','vlc','mx','sys'],plName],
- engine:['Dahili Motor',['auto','hls','native'],k=>ENG[k]],
+ player:['Oynatıcı',['internal','vlc','mx','sys'],plName],
+ engine:['Video Motoru',['exo','auto','hls','native'],k=>ENG[k]],
  qm:['Varsayılan Kalite',['max','auto'],k=>k==='max'?'En yüksek (4K/FHD)':'Otomatik'],
  aspect:['Görüntü Oranı',['fit','fill','zoom'],k=>ASP[k]],
- buf:['Önbellek (Hız Ayarı)',[6,10,20,40],v=>v+' sn (Düşük=Hızlı)'],
+ buf:['Önbellek (Hız Ayarı)',[6,10,20,40],v=>v+' sn'],
  autoNextEp:['Sonraki Bölüme Oto Geç',[1,0],onoff],
  epgOn:['EPG Rehberi',[1,0],onoff],
  epgUrl:['EPG adresi (XMLTV)','text','Otomatik (Xtream / M3U başlığı)'],
@@ -73,7 +73,7 @@ const SECS=[
 let qs='user',lastStall=0,streamOn=false,lg=0,nerr=0,exp='',data={live:[],vod:[],series:[],eps:[],tvg:[]},
  tab='home',cat=null,cur=null,curList=[],mode='setup',stype='m3u',hls=null,nb='',tt,it,boot=true,splashOn=true,qrT=0,cfgSec=0;
 let EP={m:new Map(),nm:new Map(),n:0,t:0,busy:0,msg:''};
-let netSpeedMbps=0,isMini=false,radioMode='panel',webRadios=[];
+let netSpeedMbps=0,isMini=false,radioMode='panel',webRadios=[],usingExo=false;
 const all=()=>data.live.concat(data.vod,data.series);
 const hasData=()=>data.live.length||data.vod.length||data.series.length;
 const v=$('#v');
@@ -91,6 +91,7 @@ function applyCfg(){
  const r=document.documentElement,h=(ACC[C.accent]||ACC.red)[1],rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  r.setAttribute('data-theme',C.theme);r.style.setProperty('--ac',h);r.style.setProperty('--acs','rgba('+rgb+',.18)');
  v.style.objectFit={fit:'contain',fill:'fill',zoom:'cover'}[C.aspect]||'contain';
+ if(usingExo&&AT&&AT.setExoAspect)AT.setExoAspect(C.aspect);
  document.body.classList.toggle('nonum',!C.numbers);
  fit();
 }
@@ -106,6 +107,7 @@ function setMini(mini){
  $('#v-mini-ctrls').classList.toggle('hide',!isMini);
  $('#ctl').classList.toggle('hide',isMini||!streamOn);
  if(isMini)$('#skip-intro').classList.add('hide');
+ if(usingExo&&AT&&AT.setExoMini)AT.setExoMini(isMini);
  document.body.classList.toggle('has-mini',isMini&&mode==='ui'&&(tab==='live'||tab==='radio'||tab==='sport')&&cat!==null);
 }
 
@@ -114,7 +116,7 @@ function go(m){
  $('#setup').classList.toggle('hide',m!=='setup');
  $('#home').classList.toggle('hide',m!=='home');
  $('#main').classList.toggle('hide',m!=='ui');
- $('#bnav').classList.toggle('hide',!(m==='home'||m==='ui'));
+ $('#bnav').classList.toggle('hide',m!=='home');
  if(m==='play'){setMini(false);flash()}
  else if(streamOn){setMini(true)}
  if(m==='home'){setNav('home');renderHome()}
@@ -244,7 +246,6 @@ function setTab(t){
  const titles={live:'Canlı TV',vod:'Filmler',series:'Diziler',eps:'Bölümler',radio:'Radyo',sport:'Günün Maçları',explore:'Keşfet',fav:'Favoriler',rec:'Son İzlenenler'};
  $('#m-title').textContent=titles[t]||'IMAX Player';
 
- /* Menüye geçince alt bilgi barlarını temizle */
  $('#explore-view').classList.toggle('hide',t!=='explore');
  $('#list').classList.toggle('hide',t==='explore');
  $('#live-cat-bar').classList.add('hide');
@@ -254,14 +255,12 @@ function setTab(t){
 
  if(t==='explore'){setMini(false);return}
 
- /* SPOR: Günün Maçları Bülteni */
  if(t==='sport'){
   setMini(false);
   renderSportsBulletin();
   return;
  }
 
- /* RADYO: Panel Radyoları + Radio Browser */
  if(t==='radio'){
   if(radioMode==='web'){
    cat='all';
@@ -272,14 +271,12 @@ function setTab(t){
   return;
  }
 
- /* Canlı TV: Önce Kategori Kartları */
  if(t==='live'){
   if(streamOn&&cur&&cur.live&&cat!==null)setMini(true);else setMini(false);
   renderCategoryCards();
   return;
  }
 
- /* Filmler / Diziler */
  if(t==='vod'||t==='series'){
   setMini(false);
   cat='all';
@@ -297,7 +294,7 @@ function setTab(t){
  renderList();
 }
 
-/* ---- Günün Maçları Bülteni & Kanal Eşleştirme ---- */
+/* ---- Günün Maçları Bülteni ---- */
 function findSportChannel(keywords){
  const kw=keywords.toLowerCase().split('|');
  return data.live.find(c=>{
@@ -309,7 +306,6 @@ function findSportChannel(keywords){
 function renderSportsBulletin(){
  const l=$('#list');
  l.className='scr-body';
- /* Günün maçları ve paneldeki EPG spor programlarından dinamik liste oluştur */
  const sportChs=data.live.filter(c=>/spor|sport|bein|tabii|exxen|ssport|smart|tivibu|trt spor|a spor/i.test((c.group||'')+' '+c.name));
  let dynamicMatches=[];
  sportChs.forEach(c=>{
@@ -329,7 +325,7 @@ function renderSportsBulletin(){
  ];
 
  const allMatches=dynamicMatches.concat(fixedMatches);
- l.innerHTML=allMatches.map((m,idx)=>{
+ l.innerHTML=allMatches.map(m=>{
   const matchedCh=findSportChannel(m.kw);
   return `<div class="match-card" data-a="playmatch" data-kw="${esc(m.kw)}">
    <div class="mc-top"><span>⏰ ${m.time} · ${esc(m.league)}</span>${m.live?'<span class="mc-live">CANLI / BUGÜN</span>':''}</div>
@@ -339,30 +335,35 @@ function renderSportsBulletin(){
  }).join('');
 }
 
-/* ---- Radio Browser (İnternet Radyosu API) ---- */
+/* ---- Radio Browser (Yedekli Sunucular ile Kesintisiz) ---- */
 async function loadWebRadios(query){
  const l=$('#list');
  l.className='scr-body';
- l.innerHTML='<div class="empty">Radio Browser istasyonları yükleniyor…</div>';
- try{
-  const url=query
-   ?`https://radio-browser.info{encodeURIComponent(query)}?limit=60&hidebroken=true`
-   :`https://radio-browser.info`;
-  const r=await fetch(url);
-  const arr=await r.json();
-  webRadios=arr.filter(s=>s.url_resolved).map(s=>({
-   name:s.name.trim(),
-   logo:s.favicon||'',
-   group:s.tags||'İnternet Radyosu',
-   url:s.url_resolved,
-   live:1,
-   isRadio:1,
-   radioMeta:(s.country||'TR')+(s.bitrate?' · '+s.bitrate+' kbps':'')+(s.tags?' · '+s.tags.split(',')[0]:'')
-  }));
-  renderList();
- }catch(e){
-  l.innerHTML='<div class="empty">Radio Browser bağlantısı kurulamadı. İnternetinizi kontrol edin.</div>';
+ l.innerHTML='<div class="empty">İnternet radyoları yükleniyor…</div>';
+ const hosts=['de1.api.radio-browser.'+'info','nl1.api.radio-browser.'+'info','at1.api.radio-browser.'+'info'];
+ for(const host of hosts){
+  try{
+   const base='https://'+host+'/json/stations/';
+   const url=query
+    ?base+'byname/'+encodeURIComponent(query)+'?limit=60&hidebroken=true'
+    :base+'bycountrycodeexact/TR?limit=80&hidebroken=true&order=clickcount&reverse=true';
+   const r=await fetch(url);
+   if(!r.ok)continue;
+   const arr=await r.json();
+   webRadios=arr.filter(s=>s.url_resolved).map(s=>({
+    name:s.name.trim(),
+    logo:s.favicon||'',
+    group:s.tags||'İnternet Radyosu',
+    url:s.url_resolved,
+    live:1,
+    isRadio:1,
+    radioMeta:(s.country||'TR')+(s.bitrate?' · '+s.bitrate+' kbps':'')+(s.tags?' · '+s.tags.split(',')[0]:'')
+   }));
+   renderList();
+   return;
+  }catch(e){}
  }
+ l.innerHTML='<div class="empty">Radyo sunucularına şu an ulaşılamıyor. Lütfen tekrar deneyin.</div>';
 }
 
 function renderCategoryCards(){
@@ -414,19 +415,18 @@ function toggleFav(c){if(!c)return;const i=S.favs.indexOf(c.url);i<0?S.favs.push
 
 function openSeries(c){toast('Bölümler yükleniyor…',20000);
  fetch(c.api+'&action=get_series_info&series_id='+c.sid2).then(r=>r.json()).then(j=>{const ep=j.episodes||{},out=[];
-  Object.keys(ep).sort((a,b)=>a-b).forEach(sn=>(ep[sn]||[]).forEach((e,idx)=>out.push({
+  Object.keys(ep).sort((a,b)=>a-b).forEach(sn=>(ep[sn]||[]).forEach(e=>out.push({
    name:'S'+sn+' B'+e.episode_num+' · '+(e.title||'Bölüm '+e.episode_num),
    logo:(e.info&&e.info.movie_image)||c.logo,
    group:'Sezon '+sn,
    url:c.b+'/series/'+c.u+'/'+c.p+'/'+e.id+'.'+(e.container_extension||'mp4'),
    vod:1,
-   isEp:1,
-   subUrl:(e.info&&e.info.subtitles)||''
+   isEp:1
   })));
   if(!out.length)return toast('Bu dizide bölüm bulunamadı.');
   data.eps=out;tab='eps';cat='all';$('#m-title').textContent=c.name;$('#vod-top-sec').classList.add('hide');renderList()}).catch(()=>toast('Bölümler alınamadı.'))}
 
-/* ================= Oynatma, Hızlandırma, Dizi & Radyo Kontrolleri ================= */
+/* ================= Media3 ExoPlayer (4K / HEVC) + Web Hibrit Motor ================= */
 function killHls(){if(hls){hls.destroy();hls=null}}
 function loadHlsJs(cb){
  if(window.Hls)return cb(1);
@@ -461,9 +461,28 @@ function updatePlayerModeUI(c){
  }
 }
 
+window.onExoState=st=>{
+ if(!usingExo)return;
+ if(st==='buffering')$('#spin').classList.remove('hide');
+ else if(st==='ready')$('#spin').classList.add('hide');
+ else if(st==='ended'){
+  $('#spin').classList.add('hide');
+  if(cur&&cur.isEp&&C.autoNextEp)playNextEp();
+ }
+};
+window.onExoError=msg=>{
+ if(!usingExo)return;
+ $('#spin').classList.add('hide');
+ toast('Yayın hatası: '+(msg||'Bağlantı kurulamadı'),4500);
+};
+
 function play(c,delay,miniMode){
  touchRecent(c);streamOn=true;netSpeedMbps=0;
  updatePlayerModeUI(c);
+ usingExo=(hasExo&&C.engine==='exo'&&!c.isRadio);
+ document.body.classList.toggle('exo-on',usingExo);
+ $('#v').classList.toggle('hide',usingExo);
+
  if(miniMode){
   if(mode!=='ui')go('ui');
   setMini(true);
@@ -476,39 +495,25 @@ function play(c,delay,miniMode){
 }
 
 function tune(c,retry){if(cur!==c)return;const my=++tok;clearTimeout(wd);stl=0;
- v.onerror=()=>{if(my===tok){$('#spin').classList.add('hide');toast('Bu format (4K/HEVC) dahili oynatıcıda desteklenmiyor olabilir. Alt menüden "Harici Aç" (VLC/MX) seçin.',5500)}};
+ if(usingExo){
+  killHls();v.pause();v.removeAttribute('src');
+  AT.setExoAspect(C.aspect);
+  AT.playExo(c.url,isMini);
+  return;
+ }
+ if(hasExo&&AT.stopExo)AT.stopExo();
+ v.onerror=()=>{if(my===tok){$('#spin').classList.add('hide');toast('Bu yayın için Ayarlardan Video Motorunu "Media3 ExoPlayer (4K)" seçin.',5000)}};
  const nat=()=>{killHls();v.src=c.url;v.play().catch(()=>{})};
- const guard=()=>{wd=setTimeout(()=>{if(my!==tok||v.readyState>=3)return;if(!retry)tune(c,1);else{$('#spin').classList.add('hide');toast('Yayın gecikti. "Harici Aç" ile VLC/MX Player deneyebilirsiniz.',5000)}},9000)};
+ const guard=()=>{wd=setTimeout(()=>{if(my!==tok||v.readyState>=3)return;if(!retry)tune(c,1);else{$('#spin').classList.add('hide');toast('Yayın gecikti.',4000)}},9000)};
  if(!/\.m3u8/i.test(c.url)||C.engine==='native'){nat();guard();return}
  loadHlsJs(ok=>{if(my!==tok)return;if(!ok||!window.Hls||!Hls.isSupported()){nat();guard();return}
   if(!hls){v.removeAttribute('src');v.load();
-   /* Düşük gecikme ve hızlı kanal geçişi ayarları */
-   hls=new Hls({
-    lowLatencyMode:true,
-    enableWorker:true,
-    capLevelToPlayerSize:false,
-    maxBufferLength:C.buf,
-    maxMaxBufferLength:C.buf+8,
-    maxBufferSize:25*1000*1000,
-    backBufferLength:10,
-    manifestLoadingMaxRetry:2,
-    levelLoadingMaxRetry:2,
-    fragLoadingMaxRetry:3,
-    startFragPrefetch:true
-   });
+   hls=new Hls({lowLatencyMode:true,enableWorker:true,capLevelToPlayerSize:false,maxBufferLength:C.buf,maxMaxBufferLength:C.buf+8,maxBufferSize:25*1000*1000,backBufferLength:10,manifestLoadingMaxRetry:2,levelLoadingMaxRetry:2,fragLoadingMaxRetry:3,startFragPrefetch:true});
    hls.on(Hls.Events.MANIFEST_PARSED,(e,d)=>{qs=(C.qm==='max'&&d.levels.length>1)?'max':'user';stl=0;hls.currentLevel=qs==='max'?d.levels.length-1:-1;v.play().catch(()=>{})});
    hls.on(Hls.Events.FRAG_LOADED,(e,d)=>{
     if(d&&d.frag&&d.frag.stats){const st=d.frag.stats,bytes=st.total||st.loaded||0,dur=(st.loading.end-st.loading.start)/1000;
      if(bytes>0&&dur>0)netSpeedMbps=((bytes*8)/(dur*1000000)).toFixed(1)}});
-   hls.on(Hls.Events.FRAG_PARSING_METADATA,(e,d)=>{
-    if(d&&d.samples&&cur&&cur.isRadio){
-     try{const txt=new TextDecoder().decode(d.samples[0].data);const m=/StreamTitle='([^']*)'/.exec(txt);if(m&&m[1])$('#rs-song').textContent=m[1]}catch(err){}
-    }
-   });
    hls.on(Hls.Events.ERROR,(e,d)=>{
-    if(d.details==='bufferStalledError'){const n=Date.now();stl=(n-lastStall>20000?0:stl)+1;lastStall=n;
-     if(stl>=2){stl=0;if(qs==='max'){qs='auto';hls.currentLevel=-1}else if(qs==='hold'&&hls.currentLevel>0)hls.currentLevel=hls.currentLevel-1}
-     return}
     if(!d.fatal)return;
     if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&++nerr<3)hls.startLoad();
     else if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&++nerr<3)hls.recoverMediaError();
@@ -516,33 +521,34 @@ function tune(c,retry){if(cur!==c)return;const my=++tok;clearTimeout(wd);stl=0;
    hls.attachMedia(v)}
   nerr=0;hls.loadSource(c.url);guard()})}
 
-/* Dizi Bölüm Sonunda Otomatik Sonraki Bölüme Geçiş */
-v.addEventListener('ended',()=>{
- if(cur&&cur.isEp&&C.autoNextEp){
-  const idx=data.eps.indexOf(cur);
-  if(idx>=0&&idx+1<data.eps.length){
-   toast('Sonraki bölüme geçiliyor: '+data.eps[idx+1].name,3000);
-   play(data.eps[idx+1],500,false);
-  }
- }
-});
+v.addEventListener('ended',()=>{if(!usingExo&&cur&&cur.isEp&&C.autoNextEp)playNextEp()});
 
 function playNextEp(){
  if(!cur||!cur.isEp)return;
  const idx=data.eps.indexOf(cur);
- if(idx>=0&&idx+1<data.eps.length)play(data.eps[idx+1],100,false);
+ if(idx>=0&&idx+1<data.eps.length){toast('Sonraki bölüm: '+data.eps[idx+1].name,2500);play(data.eps[idx+1],200,false)}
  else toast('Son bölümdesiniz.');
 }
 
-function stopPlay(){streamOn=false;setMini(false);clearTimeout(zt);clearTimeout(wd);tok++;v.pause();if(hls)hls.stopLoad();$('#spin').classList.add('hide');$('#skip-intro').classList.add('hide')}
-function zap(d){const list=curList.length?curList:data.live;if(!list.length)return;let i=list.indexOf(cur);i=(i+d+list.length)%list.length;const c=list[i];if(c.ser)return;play(c,100,isMini)}
+function stopPlay(){
+ streamOn=false;setMini(false);clearTimeout(zt);clearTimeout(wd);tok++;
+ if(usingExo&&hasExo&&AT.stopExo)AT.stopExo();
+ usingExo=false;document.body.classList.remove('exo-on');
+ v.pause();if(hls)hls.stopLoad();
+ $('#spin').classList.add('hide');$('#skip-intro').classList.add('hide');
+}
+
+function zap(d){const list=curList.length?curList:data.live;if(!list.length)return;let i=list.indexOf(cur);i=(i+d+list.length)%list.length;const c=list[i];if(c.ser)return;play(c,80,isMini)}
+
 function seek(d){
  if(!cur||!cur.vod){toast('Canlı yayında ileri/geri sarma kapalı.');return}
- if(isFinite(v.duration)&&v.duration>0){
-  v.currentTime=Math.max(0,Math.min(v.duration-1,v.currentTime+d));
-  flash();
+ if(usingExo&&hasExo){
+  try{const st=JSON.parse(AT.getExoStats());if(st.dur>0){AT.seekExo(st.pos+d*1000);flash()}}catch(e){}
+  return;
  }
+ if(isFinite(v.duration)&&v.duration>0){v.currentTime=Math.max(0,Math.min(v.duration-1,v.currentTime+d));flash()}
 }
+
 const fm=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 function hideCtl(){clearTimeout(it);if(mode==='play'){$('#ctl').classList.add('hide');$('#skip-intro').classList.add('hide')}}
 function flash(){if(mode!=='play')return;$('#ctl').classList.remove('hide','menu');clearTimeout(it);it=setTimeout(hideCtl,4500)}
@@ -568,11 +574,25 @@ setInterval(clk,5000);clk();
 
 let lastFrames=0,lastFrameTime=Date.now(),curFps=50;
 setInterval(()=>{if(!streamOn)return;
+ if(usingExo&&hasExo){
+  try{
+   const st=JSON.parse(AT.getExoStats());
+   const posSec=(st.pos||0)/1000,durSec=(st.dur||0)/1000;
+   if(cur&&cur.isEp&&durSec>0&&posSec>5&&posSec<240&&mode==='play')$('#skip-intro').classList.remove('hide');
+   else $('#skip-intro').classList.add('hide');
+   if($('#ctl').classList.contains('hide'))return;
+   if(cur&&cur.vod&&durSec>0){$('#ib i').style.width=(posSec/durSec*100)+'%';$('#tm').textContent=fm(posSec)+' / '+fm(durSec)}
+   const h=st.h||0;
+   $('#tb-res').textContent=h?(h>=2160?'4K UHD':h>=1080?'1080p':h>=720?'720p':h+'p'):'--';
+   $('#tb-fps').textContent=h?(st.fps||50)+' fps':'--';
+   $('#tb-spd').textContent=st.br?(st.br/1000000).toFixed(1)+' Mb/sn':'ExoPlayer';
+   $('#tb-aud').textContent=st.aud||'Stereo';
+  }catch(e){}
+  return;
+ }
  const d=v.duration,f=isFinite(d)&&d>0&&cur&&cur.vod;
- /* Dizilerde ilk 4 dakika içinde "Jenerik Atla" butonunu göster */
  if(cur&&cur.isEp&&f&&v.currentTime>5&&v.currentTime<240&&mode==='play')$('#skip-intro').classList.remove('hide');
  else $('#skip-intro').classList.add('hide');
-
  if($('#ctl').classList.contains('hide'))return;
  const h=v.videoHeight,resTxt=h?(h>=2160?'4K':h>=1080?'1080p':h>=720?'720p':h+'p'):(cur&&cur.isRadio?'RADYO':'--');
  if(f){$('#ib i').style.width=v.currentTime/d*100+'%';$('#tm').textContent=fm(v.currentTime)+' / '+fm(d)}
@@ -586,20 +606,21 @@ setInterval(()=>{if(!streamOn)return;
  $('#tb-aud').textContent=(hls&&hls.audioTracks&&hls.audioTracks[hls.audioTrack]&&hls.audioTracks[hls.audioTrack].name)||'Stereo';
 },1000);
 
-/* İlerleme Çubuğuna Dokunarak İstediğin Saniyeye Sarma */
 $('#ib').addEventListener('click',e=>{
  e.stopPropagation();
- if(!cur||!cur.vod||!isFinite(v.duration)||v.duration<=0)return;
+ if(!cur||!cur.vod)return;
  const rect=$('#ib').getBoundingClientRect();
  const ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
- v.currentTime=ratio*v.duration;
- flash();
+ if(usingExo&&hasExo){
+  try{const st=JSON.parse(AT.getExoStats());if(st.dur>0){AT.seekExo(ratio*st.dur);flash()}}catch(err){}
+  return;
+ }
+ if(isFinite(v.duration)&&v.duration>0){v.currentTime=ratio*v.duration;flash()}
 });
 
 v.addEventListener('waiting',()=>$('#spin').classList.remove('hide'));
 ['playing','canplay'].forEach(e=>v.addEventListener(e,()=>$('#spin').classList.add('hide')));
 
-/* Bilgi Barı Açıkken Bile Yukarı/Aşağı Kaydırarak Kanal Değiştirme */
 let tx=0,ty=0,tMoved=false;
 const pbox=$('#player-box');
 pbox.addEventListener('touchstart',e=>{
@@ -620,13 +641,16 @@ pbox.addEventListener('touchend',e=>{
  }
 },{passive:true});
 
-v.addEventListener('click',()=>{if(tMoved)return;if(isMini){go('play');return}if(mode==='pm')closeOv();else if(mode==='play')openPm()});
-$('#radio-stage').addEventListener('click',()=>{if(tMoved)return;if(isMini){go('play');return}if(mode==='pm')closeOv();else if(mode==='play')openPm()});
+pbox.addEventListener('click',e=>{
+ if(tMoved||e.target.closest('.ctls')||e.target.closest('#ib')||e.target.closest('#skip-intro')||e.target.closest('#v-mini-ctrls'))return;
+ if(isMini){go('play');return}
+ if(mode==='pm')closeOv();else if(mode==='play')openPm();
+});
 $('#ctl').addEventListener('click',e=>{if(e.target===$('#ctl')&&mode==='pm')closeOv()});
-window.onAppPause=()=>{if(streamOn)v.pause()};
-window.onAppResume=()=>{if(streamOn&&cur)tune(cur,0)};
+window.onAppPause=()=>{if(streamOn&&!usingExo)v.pause()};
+window.onAppResume=()=>{if(streamOn&&cur&&!usingExo)tune(cur,0)};
 
-/* ================= Paneller, Altyazı Seçimi & Sorumluluk Reddi ================= */
+/* ================= Paneller, ExoPlayer Altyazı Seçimi & Sorumluluk Reddi ================= */
 const OV={exit:'#exit',opt:'#opt',epg:'#epg',cfg:'#cfg',pm:'#ctl',qr:'#qr',catsheet:'#cat-sheet'};
 let pmode='ui',opts=[];
 function openOv(m,id){if(OV[mode])closeOv();pmode=mode;mode=m;if(m!=='pm')$('#ctl').classList.add('hide');
@@ -646,21 +670,29 @@ function openEpg(c){c=c||cur;if(!c){toast('Önce bir kanal seçin.');return}
  p.innerHTML=h+'<div class="m">Yükleniyor…</div>';
  progs(c,30).then(e=>{if(mode!=='epg')return;p.innerHTML=h+(e.length?epgRows(e,true):'<div class="m">Bu kanal için program bilgisi yok.</div>')})}
 
-/* Gelişmiş Altyazı, Ses ve Kalite Seçici */
 function openOpt(){
  opts=[];
  const add=(g,l,fn)=>opts.push({g:g,l:l,fn:fn});
- const st=[...(v.textTracks||[])];
- add('Altyazı','Altyazı Kapalı',()=>{st.forEach(t=>t.mode='disabled');if(hls)hls.subtitleTrack=-1});
- if(hls&&hls.subtitleTracks&&hls.subtitleTracks.length){
-  hls.subtitleTracks.forEach((t,i)=>add('Altyazı',(t.name||t.lang||'Altyazı '+(i+1))+' (HLS)',()=>{hls.subtitleDisplay=true;hls.subtitleTrack=i}));
+
+ if(usingExo&&hasExo&&AT.getExoTracks){
+  try{
+   const trs=JSON.parse(AT.getExoTracks());
+   add('Altyazı','Altyazı Kapalı',()=>AT.selectExoTrack(-1,-1,true));
+   trs.filter(t=>t.type==='text').forEach(t=>add('Altyazı',t.label+(t.selected?' ✓':''),()=>AT.selectExoTrack(t.gi,t.ti,false)));
+   trs.filter(t=>t.type==='audio').forEach(t=>add('Ses Parçası',t.label+(t.selected?' ✓':''),()=>AT.selectExoTrack(t.gi,t.ti,false)));
+  }catch(e){}
+ }else{
+  const st=[...(v.textTracks||[])];
+  add('Altyazı','Altyazı Kapalı',()=>{st.forEach(t=>t.mode='disabled');if(hls)hls.subtitleTrack=-1});
+  if(hls&&hls.subtitleTracks&&hls.subtitleTracks.length){
+   hls.subtitleTracks.forEach((t,i)=>add('Altyazı',(t.name||t.lang||'Altyazı '+(i+1)),()=>{hls.subtitleDisplay=true;hls.subtitleTrack=i}));
+  }
+  st.forEach((t,i)=>add('Altyazı',t.label||t.language||'Gömülü Altyazı '+(i+1),()=>{st.forEach(x=>x.mode='disabled');t.mode='showing'}));
+  const at=hls&&hls.audioTracks&&hls.audioTracks.length?hls.audioTracks:[...(v.audioTracks||[])];
+  if(at.length>0)at.forEach((t,i)=>add('Ses Parçası',t.name||t.label||t.lang||t.language||'Ses '+(i+1),()=>{if(hls&&hls.audioTracks.length)hls.audioTrack=i;else[...v.audioTracks].forEach((x,j)=>x.enabled=j===i)}));
  }
- st.forEach((t,i)=>add('Altyazı',t.label||t.language||'Gömülü Altyazı '+(i+1),()=>{st.forEach(x=>x.mode='disabled');t.mode='showing'}));
 
- const at=hls&&hls.audioTracks&&hls.audioTracks.length?hls.audioTracks:[...(v.audioTracks||[])];
- if(at.length>0)at.forEach((t,i)=>add('Ses Parçası',t.name||t.label||t.lang||t.language||'Ses '+(i+1),()=>{if(hls&&hls.audioTracks.length)hls.audioTrack=i;else[...v.audioTracks].forEach((x,j)=>x.enabled=j===i)}));
-
- if(hls&&hls.levels&&hls.levels.length>1){
+ if(!usingExo&&hls&&hls.levels&&hls.levels.length>1){
   const n=hls.levels.length;
   add('Görüntü Kalitesi','En yüksek (4K / FHD)',()=>{C.qm='max';save();qs='max';hls.currentLevel=n-1});
   add('Görüntü Kalitesi','Otomatik (Hıza göre)',()=>{C.qm='auto';save();qs='user';hls.currentLevel=-1});
@@ -669,7 +701,6 @@ function openOpt(){
 
  let g='',h='<div class="dh"><b>Altyazı · Ses · Kalite</b><span class="btn" data-a="close">✕</span></div>';
  opts.forEach((o,i)=>{if(o.g!==g){g=o.g;h+='<div class="g">'+g+'</div>'}h+=`<div class="row" data-a="opt" data-i="${i}"><b>${esc(o.l)}</b></div>`});
- h+=`<div class="m" style="margin-top:1rem;font-size:1.1rem">Not: Bazı MKV/MP4 dosyalarındaki harici altyazı veya 4K kodekleri için alt menüden <b>Harici Aç (VLC / MX Player)</b> kullanabilirsiniz.</div>`;
  $('#opt').innerHTML=h;openOv('opt','#opt');
 }
 
@@ -683,7 +714,6 @@ function cfgBody(){
   return `<div class="row" data-a="cfg" data-k="${k}"><b>${r[0]}</b><span class="val"><span class="ar" data-d="-1">◀</span><em>${esc(cfgVal(k))}</em><span class="ar" data-d="1">▶</span></span></div>`;
  }).join('');
 
- /* Genel & Hakkında sekmesinde Sorumluluk Reddi kutusunu doğrudan göster */
  if(cfgSec===4){
   html+=`<div class="disclaimer-box"><b>⚖️ YASAL UYARI VE SORUMLULUK REDDİ</b><br><br>
   IMAX Player (v${VER}) yalnızca kullanıcının kendi eklediği M3U/Xtream çalma listelerini ve açık kaynaklı radyo akışlarını oynatmaya yarayan bir medya oynatıcıdır.<br><br>
@@ -696,7 +726,7 @@ function openCfg(){renderCfg();openOv('cfg','#cfg')}
 function changeCfg(k,d){const r=RW[k];if(!r)return;const o=r[1];let i=o.indexOf(C[k]);i=(i+d+o.length)%o.length;C[k]=o[i];save();applyCfg();
  const em=document.querySelector(`#cfg [data-k="${k}"] em`);if(em)em.textContent=cfgVal(k);
  if(k==='engine'||k==='buf'){if(streamOn&&cur){killHls();tune(cur,0)}}
- else if(k==='qm'&&hls&&hls.levels.length>1){qs=C.qm==='max'?'max':'user';hls.currentLevel=C.qm==='max'?hls.levels.length-1:-1}
+ else if(k==='qm'&&!usingExo&&hls&&hls.levels.length>1){qs=C.qm==='max'?'max':'user';hls.currentLevel=C.qm==='max'?hls.levels.length-1:-1}
  else if(k==='epgOn'||k==='epgShift'){clearTimeout(window._ec);window._ec=setTimeout(()=>{EP.n=0;loadEpg(true)},900)}
  if(k==='aspect')updTiles()}
 
@@ -773,7 +803,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();renderSetup()}
  else if(a==='tab'){
   const h=t.dataset.t;
-  /* İlgili menüye geçince alttaki/üstteki eski oynatıcı barlarını kapat */
   if(streamOn&&h!=='live')stopPlay();
   if(h==='home')go('home');else{if(mode!=='ui')go('ui');setTab(h)}
  }
@@ -841,7 +870,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='seekf')seek(15);
  else if(a==='skipintro'){seek(85);$('#skip-intro').classList.add('hide');toast('Jenerik atlandı (+85 sn)')}
  else if(a==='nextep')playNextEp();
- else if(a==='ppause'){if(v.paused){v.play();$('#tlpi').textContent='❚❚';$('#tlpt').textContent='Duraklat'}else{v.pause();$('#tlpi').textContent='▶';$('#tlpt').textContent='Oynat'}}
+ else if(a==='ppause'){
+  if(usingExo&&hasExo){
+   try{const st=JSON.parse(AT.getExoStats());if(st.paused){AT.resumeExo();$('#tlpi').textContent='❚❚';$('#tlpt').textContent='Duraklat'}else{AT.pauseExo();$('#tlpi').textContent='▶';$('#tlpt').textContent='Oynat'}}catch(e){}
+  }else{
+   if(v.paused){v.play();$('#tlpi').textContent='❚❚';$('#tlpt').textContent='Duraklat'}else{v.pause();$('#tlpi').textContent='▶';$('#tlpt').textContent='Oynat'}
+  }
+ }
  else if(a==='preload'){closeOv();if(cur)tune(cur,0);toast('Yayın yenileniyor…')}
  else if(a==='csec'){cfgSec=+t.dataset.i;renderCfg()}
  else if(a==='cfg')changeCfg(t.dataset.k,e.target.closest('.ar')&&e.target.closest('.ar').dataset.d==='-1'?-1:1);
