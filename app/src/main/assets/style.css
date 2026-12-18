@@ -211,6 +211,15 @@ body.no-bnav .scr{padding-bottom:.6rem!important}
 .pc,.pi,.pt{min-width:0!important;width:100%!important}
 .vts-row{max-width:100%!important}
 .vts-card{width:9.5rem!important}
-html.exo-on,html.exo-on body,html.exo-on #player-box{background:transparent!important;background-color:transparent!important}
+/* ==== KESİN GÖRÜNTÜ VE ALT BOŞLUK DÜZELTMESİ ==== */
+/* 1. ExoPlayer oynarken HTML5 <video> etiketini tamamen ekrandan kaldır (gri ▶ ikonunu yok eder) */
+html.exo-on #v,body.exo-on #v{display:none!important;width:0!important;height:0!important;opacity:0!important}
+
+/* 2. ExoPlayer oynarken tüm arka planları şeffaf yap */
+html.exo-on,html.exo-on body,html.exo-on #player-box,html.exo-on #main{background:transparent!important;background-color:transparent!important}
 html.exo-on.is-playing .scr{display:none!important}
-html.exo-on #main{background:transparent!important}
+
+/* 3. Mini oynatıcı açıkken üst başlığa koyu zemin ver ve alttaki kanal listesini tam aşağı uzat */
+body.has-mini #main-hdr{background:var(--bg)!important;padding:.6rem 0!important;top:0!important;padding-top:max(.6rem,env(safe-area-inset-top))!important}
+html.no-bnav .scr,body.no-bnav .scr{padding-bottom:.5rem!important}
+
