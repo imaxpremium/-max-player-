@@ -1,31 +1,24 @@
-name: APK derle
+name: ZIP Dosyalarini Repoya Aktar
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
 jobs:
-  build:
+  unpack:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       
-      - name: ZIP Dosyasini Ac
-        run: unzip -o "*.zip"
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: ZIP Ac ve Klasorleri Duzenle
+        run: |
+          unzip -o "*.zip"
+          cp -rn IMAXPlayer-Android/* .
+          rm -rf IMAXPlayer-Android *.zip
           
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-          
-      - name: Derle
-        working-directory: ./IMAXPlayer-Android
-        run: gradle assembleDebug --no-daemon
-        
-      - uses: actions/upload-artifact@v4
-        with:
-          name: IMAX-Player-APK
-          path: IMAXPlayer-Android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Degisiklikleri Kaydet
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add .
+          git commit -m "Proje dosyalari repoya cikarildi"
+          git push
