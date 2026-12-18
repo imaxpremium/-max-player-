@@ -485,8 +485,8 @@ function play(c,delay,miniMode){
  touchRecent(c);streamOn=true;netSpeedMbps=0;
  updatePlayerModeUI(c);
  usingExo=(hasExo&&C.engine==='exo'&&!c.isRadio);
- document.body.classList.toggle('exo-on',usingExo);
- $('#v').classList.toggle('hide',usingExo);
+  document.documentElement.classList.toggle('exo-on',usingExo);
+
 
  if(miniMode){
   if(mode!=='ui')go('ui');
@@ -538,7 +538,8 @@ function playNextEp(){
 function stopPlay(){
  streamOn=false;setMini(false);clearTimeout(zt);clearTimeout(wd);tok++;
  if(usingExo&&hasExo&&AT.stopExo)AT.stopExo();
- usingExo=false;document.body.classList.remove('exo-on');
+ usingExo=false; document.documentElement.classList.remove('exo-on');
+
  v.pause();if(hls)hls.stopLoad();
  $('#spin').classList.add('hide');$('#skip-intro').classList.add('hide');
 }
