@@ -10,7 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
-import android.view.SurfaceView;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
     private AspectRatioFrameLayout videoFrame;
-    private SurfaceView surface;
+    private TextureView textureView;
     private SubtitleView subtitleView;
     private ExoPlayer exo;
     private volatile boolean exoActive = false;
@@ -78,8 +78,8 @@ public class MainActivity extends Activity {
         videoFrame.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
         videoFrame.setVisibility(View.GONE);
 
-        surface = new SurfaceView(this);
-        videoFrame.addView(surface, new FrameLayout.LayoutParams(
+        textureView = new TextureView(this);
+        videoFrame.addView(textureView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         subtitleView = new SubtitleView(this);
@@ -93,7 +93,6 @@ public class MainActivity extends Activity {
 
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
-        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -123,7 +122,7 @@ public class MainActivity extends Activity {
             .setBufferDurationsMs(4000, 30000, 1000, 2000)
             .build();
         exo = new ExoPlayer.Builder(this, rf).setLoadControl(lc).build();
-        exo.setVideoSurfaceView(surface);
+        exo.setVideoTextureView(textureView);
         exo.addListener(new Player.Listener() {
             @Override
             public void onPlaybackStateChanged(int state) {
@@ -172,7 +171,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "3.0.0"; }
+        public String version() { return "3.1.0"; }
 
         @JavascriptInterface
         public boolean hasExo() { return true; }
@@ -181,6 +180,7 @@ public class MainActivity extends Activity {
         public void playExo(String url, boolean mini) {
             runOnUiThread(() -> {
                 exoActive = true;
+                web.setBackgroundColor(Color.TRANSPARENT);
                 videoFrame.setVisibility(View.VISIBLE);
                 setMiniBounds(mini);
                 exo.setMediaItem(MediaItem.fromUri(url));
