@@ -182,6 +182,9 @@ public class MainActivity extends Activity {
                 exoActive = true;
                 web.setBackgroundColor(Color.TRANSPARENT);
                 videoFrame.setVisibility(View.VISIBLE);
+                web.setBackgroundColor(0x00000000);
+web.invalidate();
+
                 setMiniBounds(mini);
                 exo.setMediaItem(MediaItem.fromUri(url));
                 exo.prepare();
