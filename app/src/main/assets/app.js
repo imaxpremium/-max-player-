@@ -5,15 +5,27 @@ const AT=window.AndroidTV,VER='4.5.0';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= Ayarlar ================= */
-const DEF={theme:'mert',accent:'red',fs:100,numbers:1,player:'internal',engine:'auto',qm:'max',aspect:'fit',buf:10,
+const DEF={theme:'imax',accent:'red',fs:100,numbers:1,player:'internal',engine:'auto',qm:'max',aspect:'fit',buf:10,
  epgOn:1,epgUrl:'',epgShift:0,epgHrs:6,resume:0,confirmExit:1,autoNextEp:1};
 let S;try{S=JSON.parse(localStorage.imax||localStorage.iptv)}catch(e){}
 S=S||{};S.lists=S.lists||[];S.favs=S.favs||[];S.recent=S.recent||[];S.cfg=Object.assign({},DEF,S.cfg||{});
 const C=S.cfg;
 const save=()=>{try{localStorage.imax=JSON.stringify(S)}catch(e){}};
 
-const ACC={red:['Kırmızı (MertStream)','#e52d27'],pink:['Pembe / Mor','#e86ee6'],cyan:['Turkuaz','#4de3ec'],gold:['Altın','#ffb43a'],green:['Yeşil','#3ee58f']};
-const THEMES={mert:'MertStream Koyu',dayi:'Dayi Lacivert',amoled:'AMOLED Siyah',light:'Açık'};
+const ACC={
+ red:['IMAX Kırmızı','#e52d27'],
+ pink:['IMAX Pembe / Mor','#e86ee6'],
+ cyan:['IMAX Turkuaz','#4de3ec'],
+ gold:['IMAX Altın','#ffb43a'],
+ green:['IMAX Yeşil','#3ee58f']
+};
+const THEMES={
+ mert:'IMAX Koyu',
+ dayi:'IMAX Lacivert',
+ amoled:'AMOLED Siyah',
+ light:'Açık Tema'
+};
+
 const PL={internal:'Dahili Hızlı Oynatıcı',vlc:'VLC (4K / HEVC Önerilen)',mx:'MX Player (4K / Donanım)',sys:'ExoPlayer / Sistem Seçici'};
 const ENG={auto:'Otomatik (Düşük Gecikme)',hls:'hls.js (Hızlı)',native:'Yerel Donanım (HTML5)'};
 const ASP={fit:'Ekrana sığdır',fill:'Doldur (esnet)',zoom:'Yakınlaştır (kırp)'};
