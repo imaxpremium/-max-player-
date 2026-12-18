@@ -241,3 +241,46 @@ label{display:block;color:var(--mut);font-size:1.15rem;margin-bottom:.2rem}
 @keyframes sz{0%{transform:scale(.8);opacity:0}18%{opacity:1}100%{transform:scale(1.06);opacity:1}}
 @keyframes gl{from{box-shadow:0 0 2rem rgba(40,120,255,.3)}to{box-shadow:0 0 6rem rgba(60,160,255,.75)}}
 @keyframes fi{to{opacity:1}}
+/* ---- YENİ HUB & OYNATICI EK STİLLERİ ---- */
+#touch-zap{display:none;justify-content:space-between;align-items:center;margin-bottom:1.2rem;gap:1rem}
+#ctl.menu #touch-zap{display:flex}
+.tz-btn{padding:1rem 1.8rem;border-radius:2rem;background:rgba(28,33,51,.92);border:.12rem solid var(--ac);color:#fff;font-weight:700;font-size:1.3rem;cursor:pointer}
+.xb.xexit{background:rgba(229,72,77,.85)}
+.imain{flex:1;min-width:0}
+.itop-row,.ibot-row{display:flex;align-items:center;gap:.8rem}
+.ibot-row{justify-content:space-between;margin-top:.3rem}
+.live-badge{background:#e5484d;color:#fff;font-size:1rem;font-weight:800;padding:.15rem .6rem;border-radius:.4rem}
+#ich-num,#ich-name{font-size:1.3rem;font-weight:700;color:#cfd3e0}
+#inext{color:#aab;font-size:1.05rem}
+.iright{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;flex:none}
+.ic-top{display:flex;align-items:center;gap:.8rem}
+.iptv-tag{font-style:italic;font-weight:800;color:var(--mut);font-size:1.2rem}
+#tech-badges{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
+.tbadge{padding:.25rem .6rem;border-radius:.45rem;background:rgba(255,255,255,.1);border:.08rem solid rgba(255,255,255,.22);font-size:1.05rem;font-weight:700;color:#e4e8f5}
+
+/* HUB Ana Sayfa */
+#home{padding-top:max(1.8rem,env(safe-area-inset-top))}
+.hub-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.hub-brand{display:flex;align-items:center;gap:1rem}
+.hub-logo{width:3.8rem;height:3.8rem;border-radius:1rem;object-fit:contain}
+.hub-title{font-size:2rem;font-weight:800;letter-spacing:.05rem}
+.hub-sub{font-size:1.1rem;color:var(--mut)}
+.hub-actions{display:flex;align-items:center;gap:.8rem}
+.hub-clock-box{text-align:right;margin-left:.6rem}
+#hclk{font-size:2.4rem;font-weight:800;line-height:1}
+#hexp{color:var(--mut);font-size:1.05rem}
+.hub-greet{position:relative;z-index:2;margin:2.2rem 0 1.6rem}
+.hub-greet h2{font-size:3.6rem;font-weight:800;line-height:1.1}
+#hdate{color:var(--mut);font-size:1.3rem;margin-top:.3rem}
+.hub-main-cards{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;margin-bottom:1.2rem}
+.nr .hub-main-cards{grid-template-columns:repeat(2,1fr);gap:.9rem}
+.hub-card{background:rgba(20,24,38,.75);backdrop-filter:blur(10px);border:.12rem solid var(--line);border-radius:1.4rem;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.hub-art{height:11rem;background:var(--card2);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nr .hub-art{height:8rem}
+.hub-art.collage{display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem}
+.hub-art.collage img{width:100%;height:100%;object-fit:cover}
+.hub-live-logo{max-width:55%;max-height:65%;object-fit:contain}
+.hub-live-tag{position:absolute;top:.6rem;left:.6rem;background:#e5484d;color:#fff;font-size:.9rem;font-weight:800;padding:.15rem .5rem;border-radius:.4rem}
+.hub-info{padding:1rem 1.2rem}
+.hub-info b{display:block;font-size:1.5rem;font-weight:700}
+.hub-info small{display:block;color:var(--mut);font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.2rem}
