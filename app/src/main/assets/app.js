@@ -59,7 +59,11 @@ function toast(m,ms){const t=$('#toast');clearTimeout(tt);if(!m){t.classList.add
 /* ---- ölçek (TV / kutu / telefon) ---- */
 function fit(){const w=innerWidth,h=innerHeight,tv=(AT&&AT.isTV&&AT.isTV())||(w>=1700&&!('ontouchstart' in window));
  let b=tv?w/120:Math.min(w/26,h/24,17);b=Math.max(7,Math.min(b,26))*C.fs/100;
- document.documentElement.style.fontSize=b+'px';document.body.classList.toggle('nr',w/b<45);document.body.classList.toggle('tv',!!tv)}
+ document.documentElement.style.fontSize=b+'px';
+ const isMob=C.uimode==='mob'||(C.uimode==='auto'&&!tv&&h>w);
+ document.body.classList.toggle('mob',isMob);
+ document.body.classList.toggle('nr',w/b<45);document.body.classList.toggle('tv',!!tv)}
+
 function applyCfg(){if(!THEMES[C.theme])C.theme='aurora';const r=document.documentElement,h=(ACC[C.accent]||ACC.cyan)[1],rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  r.setAttribute('data-theme',C.theme);r.style.setProperty('--ac',h);r.style.setProperty('--acs','rgba('+rgb+',.16)');
  fit();v.style.objectFit={fit:'contain',fill:'fill',zoom:'cover'}[C.aspect]||'contain';document.body.classList.toggle('nonum',!C.numbers)}
