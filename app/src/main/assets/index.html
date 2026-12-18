@@ -7,13 +7,26 @@
  <symbol id="i-q" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></symbol>
 </svg>
 
-<!-- Video Oynatıcı Katmanı -->
+<!-- Video / Radyo Oynatıcı Katmanı -->
 <div id="player-box" class="hide">
- <video id="v" autoplay playsinline></video>
+ <video id="v" autoplay playsinline crossorigin="anonymous"></video>
+ 
+ <!-- Radyo Görsel Kartı (Sadece Radyo Çalarken Görünür) -->
+ <div id="radio-stage" class="hide">
+  <img id="rs-cover" src="img/logo.png" onerror="this.src='img/logo.png'">
+  <b id="rs-station">Radyo</b>
+  <div id="rs-song" class="acc">Canlı Yayın</div>
+  <small id="rs-meta" class="m"></small>
+ </div>
+
  <div id="v-mini-ctrls" class="hide">
   <span class="vm-btn" data-a="paspect" title="Oran">▭</span>
   <span class="vm-btn" data-a="pfull" title="Tam Ekran">⛶</span>
  </div>
+
+ <!-- Dizi Jenerik Atla Butonu -->
+ <div id="skip-intro" class="hide" data-a="skipintro">⏭ Jenerik / Özeti Geç (+85 sn)</div>
+
  <div id="ctl" class="hide">
   <div class="ipanel">
    <img id="il">
@@ -23,24 +36,33 @@
      <span id="ich-name"></span>
      <span class="tbadge" id="tb-res">--</span>
      <span class="tbadge" id="tb-fps">-- fps</span>
-     <span class="tbadge" id="tb-aud">AAC Stereo</span>
+     <span class="tbadge" id="tb-aud">Stereo</span>
      <span class="tbadge" id="tb-spd">0.0 Mb/sn</span>
     </div>
     <div class="iprog-row"><span id="iprog-time"></span><b id="in"></b></div>
-    <div class="ibar-wrap"><div id="ib"><i></i></div><small id="tm"></small><span id="ic"></span></div>
+    <!-- Dokunmatik İlerleme / Sarma Çubuğu -->
+    <div class="ibar-wrap">
+     <div id="ib" class="seek-bar"><i></i></div>
+     <small id="tm"></small>
+     <span id="ic"></span>
+    </div>
     <div id="inext"></div>
    </div>
   </div>
   <div class="ctls" id="p-ctls">
-   <span class="tl f" tabindex="0" data-a="pback"><i>←</i><b>Listeye Dön</b><small>Küçült</small></span>
-   <span class="tl f" tabindex="0" data-a="pepg"><i>▤</i><b>TV Rehberi</b><small>Akış</small></span>
-   <span class="tl f" tabindex="0" data-a="zprev"><i>⏮</i><b>Önceki</b><small>Kanal -1</small></span>
-   <span class="tl f" tabindex="0" data-a="znext"><i>⏭</i><b>Sonraki</b><small>Kanal +1</small></span>
-   <span class="tl f" tabindex="0" data-a="preload"><i>↻</i><b>Yenile</b><small>Tazele</small></span>
-   <span class="tl f" tabindex="0" data-a="popt"><i>♫</i><b>Ses / Kalite</b><small>Seç</small></span>
+   <span class="tl f" tabindex="0" data-a="pback"><i>←</i><b>Listeye Dön</b><small>Küçült / Çık</small></span>
+   <span class="tl f vod-ctl" tabindex="0" data-a="seekb"><i>⏪</i><b>-15 sn</b><small>Geri sar</small></span>
+   <span class="tl f" tabindex="0" data-a="ppause"><i id="tlpi">❚❚</i><b id="tlpt">Duraklat</b><small>Oynat</small></span>
+   <span class="tl f vod-ctl" tabindex="0" data-a="seekf"><i>⏩</i><b>+15 sn</b><small>İleri sar</small></span>
+   <span class="tl f ep-ctl" tabindex="0" data-a="nextep"><i>⏭</i><b>Sonraki Böl.</b><small>Oto geçiş açık</small></span>
+   <span class="tl f live-ctl" tabindex="0" data-a="pepg"><i>▤</i><b>TV Rehberi</b><small>Akış</small></span>
+   <span class="tl f live-ctl" tabindex="0" data-a="zprev"><i>⏮</i><b>Önceki</b><small>Kanal -1</small></span>
+   <span class="tl f live-ctl" tabindex="0" data-a="znext"><i>⏭</i><b>Sonraki</b><small>Kanal +1</small></span>
+   <span class="tl f" tabindex="0" data-a="preload"><i>↻</i><b>Yenile</b><small>Hızlı tazele</small></span>
+   <span class="tl f" tabindex="0" data-a="popt"><i>♫</i><b>Altyazı / Ses</b><small>Parça seç</small></span>
    <span class="tl f" tabindex="0" data-a="paspect"><i>▭</i><b>Oran</b><small id="tlas"></small></span>
    <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs"></small></span>
-   <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici Aç</b><small>VLC/MX</small></span>
+   <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici Aç</b><small>4K / VLC / MX</small></span>
    <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Menü</small></span>
   </div>
  </div>
@@ -64,7 +86,7 @@
 <div id="exit" class="hide"><div class="dlg"><b>Uygulamadan çıkılsın mı?</b><div class="btns"><span class="btn f" tabindex="0" data-a="stay">Hayır</span><span class="btn f" tabindex="0" data-a="quit">Evet, çık</span></div></div></div>
 <div id="qr" class="hide"><div class="dlg"><b>Telefondan liste ekle</b><p class="m">Telefonunuz cihazla aynı Wi‑Fi ağında olsun. QR kodu okutun ve liste bilgisini gönderin.</p><canvas id="qrc"></canvas><div id="qru" class="acc" style="margin-top:.8rem"></div><div id="qrs" class="m"></div><div class="btns"><span class="btn f" tabindex="0" data-a="close">Kapat</span></div></div></div>
 
-<!-- Alt Navigasyon Barı (3, 5, 6, 7. Görsellerdeki Gibi) -->
+<!-- Alt Navigasyon Barı -->
 <nav id="bnav" class="hide">
  <span class="ntab f on" tabindex="0" data-a="tab" data-t="home"><i>⌂</i><span>GİRİŞ</span></span>
  <span class="ntab f" tabindex="0" data-a="tab" data-t="live"><i>📺</i><span>CANLI TV</span></span>
@@ -116,9 +138,8 @@
  </div>
 </div>
 
-<!-- 3. Ana İçerik Ekranı (Canlı TV, Filmler, Diziler, Radyo, Spor, Keşfet) -->
+<!-- 3. Ana İçerik Ekranı -->
 <div id="main" class="scr hide">
- <!-- Üst Bar (2, 3, 5, 7. Görsellerdeki Gibi) -->
  <div class="m-header" id="main-hdr">
   <div class="mh-left">
    <span class="cbtn f" tabindex="0" data-a="mback">←</span>
@@ -132,19 +153,24 @@
   </div>
  </div>
 
- <!-- Arama Çubuğu (Açılır) -->
  <div id="search-bar" class="hide">
-  <input readonly id="q" class="f" placeholder="🔍 İçerik ara...">
+  <input readonly id="q" class="f" placeholder="🔍 İçerik veya radyo ara...">
   <span class="btn" data-a="closeSearch">✕</span>
  </div>
 
- <!-- Canlı TV Seçili Kategori Seçici (2. Görseldeki Kırmızı Çerçeveli Kutu) -->
+ <!-- Radyo Kaynak Seçici (Panel Radyoları vs Radio Browser) -->
+ <div id="radio-tabs" class="seg hide">
+  <span class="btn on" data-a="rmode" data-m="panel">📻 Panel Radyoları</span>
+  <span class="btn" data-a="rmode" data-m="web">🌐 Radio Browser (İnternet)</span>
+ </div>
+
+ <!-- Canlı TV Seçili Kategori Seçici -->
  <div id="live-cat-bar" class="hide" data-a="catsheet">
   <span><i>☰</i> <b id="cur-cat-name">Tüm Kanallar</b></span>
   <span class="acc">▼</span>
  </div>
 
- <!-- Filmler / Diziler Üst Vitrin (7. Görseldeki Gibi) -->
+ <!-- Filmler / Diziler Üst Vitrin -->
  <div id="vod-top-sec" class="hide">
   <div class="vts-head"><b id="vts-lbl">SON EKLENEN FİLMLER</b><span class="acc" data-a="catsheet">Kategoriler ›</span></div>
   <div class="vts-row" id="vts-recent"></div>
@@ -154,15 +180,15 @@
   </div>
  </div>
 
- <!-- Keşfet Menüsü (6. Görseldeki Gibi) -->
+ <!-- Keşfet Menüsü -->
  <div id="explore-view" class="scr-body hide">
   <div class="exp-row f" tabindex="0" data-a="home" data-t="lists"><i class="ei-pink">👤</i><b>HESAP YÖNETİMİ</b></div>
   <div class="exp-row f" tabindex="0" data-a="tab" data-t="vod"><i class="ei-purp">❗</i><b>SON EKLENENLER</b></div>
   <div class="exp-row f" tabindex="0" data-a="tab" data-t="rec"><i class="ei-cyan">↺</i><b>SON İZLENENLER</b></div>
   <div class="exp-row f" tabindex="0" data-a="tab" data-t="fav"><i class="ei-gold">★</i><b>FAVORİ KLASÖRÜM</b></div>
-  <div class="exp-row f" tabindex="0" data-a="tab" data-t="radio"><i class="ei-red">📻</i><b>RADYO</b></div>
+  <div class="exp-row f" tabindex="0" data-a="tab" data-t="radio"><i class="ei-red">📻</i><b>RADYO & RADIO BROWSER</b></div>
   <div class="exp-row f" tabindex="0" data-a="pepg"><i class="ei-blue">▤</i><b>TV REHBERİ</b></div>
-  <div class="exp-row f" tabindex="0" data-a="tab" data-t="sport"><i class="ei-green">⚽</i><b>SPOR KANALLARI</b></div>
+  <div class="exp-row f" tabindex="0" data-a="tab" data-t="sport"><i class="ei-green">⚽</i><b>GÜNÜN MAÇLARI (SPOR)</b></div>
   <div class="exp-row f" tabindex="0" data-a="qr"><i class="ei-viol">▦</i><b>QR İLE LİSTE EKLE</b></div>
  </div>
 
