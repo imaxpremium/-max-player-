@@ -19,7 +19,6 @@
   <span class="xb xexit f" tabindex="0" data-a="pclose" title="Yayından Çık">✕</span>
  </div>
  
- <!-- Telefonda kolay kanal değiştirme butonları -->
  <div id="touch-zap">
   <span class="tz-btn f" tabindex="0" data-a="zprev">‹ Önceki Kanal</span>
   <span class="tz-btn f" tabindex="0" data-a="znext">Sonraki Kanal ›</span>
@@ -72,22 +71,22 @@
 <div id="exit" class="hide"><div class="dlg"><b>Uygulamadan çıkılsın mı?</b><div class="btns"><span class="btn f" tabindex="0" data-a="stay">Hayır</span><span class="btn f" tabindex="0" data-a="quit">Evet, çık</span></div></div></div>
 <div id="qr" class="hide"><div class="dlg"><b>Telefondan liste ekle</b><p class="m">Telefonunuz TV ile aynı Wi‑Fi ağında olsun. QR kodu okutun, açılan sayfaya liste bilgisini girip gönderin.</p><canvas id="qrc"></canvas><div id="qru" class="acc" style="margin-top:.8rem"></div><div id="qrs" class="m"></div><div class="btns"><span class="btn f" tabindex="0" data-a="close">Kapat</span></div></div></div>
 
-<!-- Üst çubuk (Gezinti ekranlarında görünür) -->
+<!-- Üst / Alt Çubuk (Mobilde alta geçer, TV'de üstte kalır) -->
 <div id="top" class="hide">
- <div class="av f" tabindex="0" data-a="cfgopen" id="av">I</div>
+ <div class="av f tv-only" tabindex="0" data-a="cfgopen" id="av">I</div>
  <div class="pill">
-  <span class="tab f" tabindex="0" data-a="tab" data-t="home"><i>⌂</i>Giriş</span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="live"><i>◉</i>TV</span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="vod"><i>▶</i>Filmler</span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="series"><i>❖</i>Diziler</span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="fav"><i>★</i>Favoriler</span>
-  <span class="tab f" tabindex="0" data-a="tab" data-t="rec"><i>↺</i>Son izlenen</span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="live"><i>◉</i><span>Canlı TV</span></span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="vod"><i>▶</i><span>Filmler</span></span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="series"><i>❖</i><span>Diziler</span></span>
+  <span class="tab f" tabindex="0" data-a="tab" data-t="fav"><i>★</i><span>Favoriler</span></span>
+  <span class="tab f tv-only" tabindex="0" data-a="tab" data-t="rec"><i>↺</i><span>Son izlenen</span></span>
  </div>
- <span class="rb f" tabindex="0" data-a="search"><svg class="i"><use href="#i-s"/></svg></span>
- <span class="rb f hn" tabindex="0" data-a="refresh">↻</span>
- <span class="rb f hn" tabindex="0" data-a="qr"><svg class="i"><use href="#i-q"/></svg></span>
- <span class="rb f" tabindex="0" data-a="cfgopen">⚙</span>
- <b id="tclk"></b>
+ <span class="rb f tv-only" tabindex="0" data-a="search"><svg class="i"><use href="#i-s"/></svg></span>
+ <span class="rb f tv-only" tabindex="0" data-a="refresh">↻</span>
+ <span class="rb f tv-only" tabindex="0" data-a="qr"><svg class="i"><use href="#i-q"/></svg></span>
+ <span class="rb f tv-only" tabindex="0" data-a="cfgopen">⚙</span>
+ <b id="tclk" class="tv-only"></b>
 </div>
 
 <!-- Listeler -->
@@ -107,36 +106,74 @@
  </div>
 </div>
 
-<!-- Yeni Ana Sayfa (HUB - 1. Resimdeki gibi) -->
+<!-- Ana Sayfa (Hem Mobil Dikey hem TV Yatay Destekli) -->
 <div id="home" class="scr hide">
  <div id="himg"></div>
- <div class="hub-top">
-  <div class="hub-brand">
-   <img src="img/logo.png" class="hub-logo" onerror="this.style.display='none'">
-   <div>
-    <div class="hub-title">IMAX PREMIUM</div>
-    <div class="hub-sub" id="hl"></div>
+ 
+ <!-- MOBİL GÖRÜNÜM (3. Resimdeki gibi) -->
+ <div id="mob-home">
+  <div class="mh-head">
+   <div class="mh-user" data-a="home" data-t="lists">
+    <div class="av" id="mav">I</div>
+    <div>
+     <small class="m">Hoş Geldiniz,</small>
+     <div class="mh-uname"><b id="muname">IMAX</b> <span>⌄</span></div>
+    </div>
+   </div>
+   <div class="mh-btns">
+    <span class="m-ibtn" data-a="uimode" title="TV / Mobil Modu Değiştir">📺</span>
+    <span class="m-ibtn" data-a="search"><svg class="i"><use href="#i-s"/></svg></span>
+    <span class="m-ibtn" data-a="cfgopen">⚙</span>
    </div>
   </div>
-  <div class="hub-actions">
-   <span class="rb f" tabindex="0" data-a="search" title="Ara"><svg class="i"><use href="#i-s"/></svg></span>
-   <span class="rb f" tabindex="0" data-a="home" data-t="lists" title="Listeler">⇄</span>
-   <span class="rb f" tabindex="0" data-a="refresh" title="Yenile">↻</span>
-   <span class="rb f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</span>
-   <div class="hub-clock-box">
-    <div id="hclk">19:18</div>
-    <small id="hexp"></small>
-   </div>
+
+  <div class="mh-scroll">
+   <!-- Hızlı Kısayol Slotları -->
+   <div class="mh-slots" id="mh-slots"></div>
+
+   <!-- Platformlar -->
+   <div class="mh-sec"><i>❐</i> Platformlar</div>
+   <div class="mh-plats" id="mh-plats"></div>
+
+   <!-- Son İzlenen Kanallar -->
+   <div class="mh-sec"><i>◉</i> Son İzlenen Kanallar</div>
+   <div class="mh-rec" id="mh-rec-live"></div>
+
+   <!-- Son İzlenen Filmler / Diziler -->
+   <div class="mh-sec"><i>▶</i> Son İzlenen Filmler & Diziler</div>
+   <div class="mh-rec" id="mh-rec-vod"></div>
   </div>
  </div>
 
- <div class="hub-greet">
-  <h2 id="hgreet">İyi akşamlar</h2>
-  <div id="hdate"></div>
+ <!-- TV / TABLET YATAY GÖRÜNÜM -->
+ <div id="tv-home">
+  <div class="hub-top">
+   <div class="hub-brand">
+    <img src="img/logo.png" class="hub-logo" onerror="this.style.display='none'">
+    <div>
+     <div class="hub-title">IMAX PREMIUM</div>
+     <div class="hub-sub" id="hl"></div>
+    </div>
+   </div>
+   <div class="hub-actions">
+    <span class="rb f" tabindex="0" data-a="uimode" title="Mobil Dikey Moda Geç">📱</span>
+    <span class="rb f" tabindex="0" data-a="search" title="Ara"><svg class="i"><use href="#i-s"/></svg></span>
+    <span class="rb f" tabindex="0" data-a="home" data-t="lists" title="Listeler">⇄</span>
+    <span class="rb f" tabindex="0" data-a="refresh" title="Yenile">↻</span>
+    <span class="rb f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</span>
+    <div class="hub-clock-box">
+     <div id="hclk">19:18</div>
+     <small id="hexp"></small>
+    </div>
+   </div>
+  </div>
+  <div class="hub-greet">
+   <h2 id="hgreet">İyi akşamlar</h2>
+   <div id="hdate"></div>
+  </div>
+  <div class="hub-main-cards" id="hub-grid"></div>
+  <div class="cards" id="cards"></div>
  </div>
-
- <div class="hub-main-cards" id="hub-grid"></div>
- <div class="cards" id="cards"></div>
 </div>
 
 <!-- Gezinti -->
