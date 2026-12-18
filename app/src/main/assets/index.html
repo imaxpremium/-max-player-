@@ -11,18 +11,56 @@
 <div id="spin" class="hide"></div>
 <div id="num" class="hide"></div>
 
-<!-- Oynatıcı: alt bilgi + menü -->
+<!-- Oynatıcı: alt bilgi + dokunmatik kontroller + menü -->
 <div id="ctl" class="hide">
- <div id="ptop"><b id="ctt"></b><span class="xb f" tabindex="0" data-a="pclose">✕</span></div>
- <div class="ipanel"><img id="il"><div style="flex:1;min-width:0"><b id="in"></b><div id="ip"></div><div id="ib"><i></i></div><small id="tm"></small></div><div id="ic"></div></div>
+ <div id="ptop">
+  <b id="ctt"></b>
+  <span class="xb f" tabindex="0" data-a="phide" title="Menüyü Gizle">⌄</span>
+  <span class="xb xexit f" tabindex="0" data-a="pclose" title="Yayından Çık">✕</span>
+ </div>
+ 
+ <!-- Telefonda kolay kanal değiştirme butonları -->
+ <div id="touch-zap">
+  <span class="tz-btn f" tabindex="0" data-a="zprev">‹ Önceki Kanal</span>
+  <span class="tz-btn f" tabindex="0" data-a="znext">Sonraki Kanal ›</span>
+ </div>
+
+ <div class="ipanel">
+  <img id="il">
+  <div class="imain">
+   <div class="itop-row">
+    <span class="live-badge" id="ilive">CANLI</span>
+    <span id="ich-num"></span>
+    <span id="ich-name"></span>
+   </div>
+   <b id="in"></b>
+   <div id="ib"><i></i></div>
+   <div class="ibot-row">
+    <small id="tm"></small>
+    <small id="inext"></small>
+   </div>
+  </div>
+  <div class="iright">
+   <div class="ic-top"><span class="iptv-tag">IPTV</span><span id="ic"></span></div>
+   <div id="tech-badges">
+    <span class="tbadge" id="tb-res">--</span>
+    <span class="tbadge" id="tb-fps">-- fps</span>
+    <span class="tbadge" id="tb-spd">0.0 Mbps</span>
+    <span class="tbadge" id="tb-aud">Stereo</span>
+   </div>
+  </div>
+ </div>
+
  <div class="ctls">
-  <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici ile aç</b><small id="tlxs"></small></span>
-  <span class="tl f" tabindex="0" data-a="popt"><i>♫</i><b>Ses / Altyazı</b><small>Parça ve kalite seç</small></span>
-  <span class="tl f" tabindex="0" data-a="paspect"><i>▭</i><b>Görüntü oranı</b><small id="tlas"></small></span>
+  <span class="tl f" tabindex="0" data-a="zprev"><i>⬆</i><b>Önceki Kanal</b><small>Kanal -1</small></span>
+  <span class="tl f" tabindex="0" data-a="znext"><i>⬇</i><b>Sonraki Kanal</b><small>Kanal +1</small></span>
   <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Kanal listesi</b><small>Gezin</small></span>
   <span class="tl f" tabindex="0" data-a="pepg"><i>▤</i><b>Program rehberi</b><small>Şimdi / sonra</small></span>
+  <span class="tl f" tabindex="0" data-a="popt"><i>♫</i><b>Ses / Kalite</b><small>Parça seç</small></span>
+  <span class="tl f" tabindex="0" data-a="paspect"><i>▭</i><b>Görüntü oranı</b><small id="tlas"></small></span>
   <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs"></small></span>
-  <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Anında uygulanır</small></span>
+  <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici aç</b><small id="tlxs"></small></span>
+  <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Uygula</small></span>
  </div>
 </div>
 <div id="toast" class="hide"></div>
@@ -34,7 +72,7 @@
 <div id="exit" class="hide"><div class="dlg"><b>Uygulamadan çıkılsın mı?</b><div class="btns"><span class="btn f" tabindex="0" data-a="stay">Hayır</span><span class="btn f" tabindex="0" data-a="quit">Evet, çık</span></div></div></div>
 <div id="qr" class="hide"><div class="dlg"><b>Telefondan liste ekle</b><p class="m">Telefonunuz TV ile aynı Wi‑Fi ağında olsun. QR kodu okutun, açılan sayfaya liste bilgisini girip gönderin.</p><canvas id="qrc"></canvas><div id="qru" class="acc" style="margin-top:.8rem"></div><div id="qrs" class="m"></div><div class="btns"><span class="btn f" tabindex="0" data-a="close">Kapat</span></div></div></div>
 
-<!-- Üst çubuk -->
+<!-- Üst çubuk (Gezinti ekranlarında görünür) -->
 <div id="top" class="hide">
  <div class="av f" tabindex="0" data-a="cfgopen" id="av">I</div>
  <div class="pill">
@@ -69,12 +107,35 @@
  </div>
 </div>
 
-<!-- Giriş -->
+<!-- Yeni Ana Sayfa (HUB - 1. Resimdeki gibi) -->
 <div id="home" class="scr hide">
  <div id="himg"></div>
- <div class="hero"><div class="cap" id="hcap"></div><h2 id="htit"></h2>
-  <div class="hb"><span class="pbtn f" tabindex="0" data-a="hplay" id="hplay">▶ İzle</span><span class="cbtn f" tabindex="0" data-a="hnext">›</span></div>
-  <div class="hs" id="hl"></div></div>
+ <div class="hub-top">
+  <div class="hub-brand">
+   <img src="img/logo.png" class="hub-logo" onerror="this.style.display='none'">
+   <div>
+    <div class="hub-title">IMAX PREMIUM</div>
+    <div class="hub-sub" id="hl"></div>
+   </div>
+  </div>
+  <div class="hub-actions">
+   <span class="rb f" tabindex="0" data-a="search" title="Ara"><svg class="i"><use href="#i-s"/></svg></span>
+   <span class="rb f" tabindex="0" data-a="home" data-t="lists" title="Listeler">⇄</span>
+   <span class="rb f" tabindex="0" data-a="refresh" title="Yenile">↻</span>
+   <span class="rb f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</span>
+   <div class="hub-clock-box">
+    <div id="hclk">19:18</div>
+    <small id="hexp"></small>
+   </div>
+  </div>
+ </div>
+
+ <div class="hub-greet">
+  <h2 id="hgreet">İyi akşamlar</h2>
+  <div id="hdate"></div>
+ </div>
+
+ <div class="hub-main-cards" id="hub-grid"></div>
  <div class="cards" id="cards"></div>
 </div>
 
