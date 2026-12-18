@@ -5,7 +5,7 @@ const AT=window.AndroidTV,VER='2.2.0';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= Ayarlar ================= */
-const DEF={theme:'aurora',accent:'cyan',fs:100,numbers:1,player:'internal',engine:'auto',qm:'max',aspect:'fit',buf:20,
+const DEF={theme:'aurora',accent:'cyan',fs:100,numbers:1,uimode:'auto',player:'internal',engine:'auto',qm:'max',aspect:'fit',buf:20,
  epgOn:1,epgUrl:'',epgShift:0,epgHrs:6,resume:0,confirmExit:1};
 let S;try{S=JSON.parse(localStorage.imax||localStorage.iptv)}catch(e){}
 S=S||{};S.lists=S.lists||[];S.favs=S.favs||[];S.recent=S.recent||[];S.cfg=Object.assign({},DEF,S.cfg||{});
@@ -38,7 +38,7 @@ const RW={
  confirmExit:['Çıkışta sor',[1,0],onoff]};
 const ACT={'@epgnow':'Rehberi şimdi güncelle','@qr':'Telefondan liste ekle (QR kod)','@reload':'Aktif listeyi yenile','@lists':'Listeleri yönet','@reset':'Ayarları sıfırla','@about':'IMAX Player hakkında'};
 const SECS=[
- {t:'Görünüm',i:'◐',r:['theme','accent','fs','numbers']},
+ {t:'Görünüm',i:uimode:['Arayüz modu',['auto','mob','tv'],k=>k==='auto'?'Otomatik':k==='mob'?'Mobil (Dikey)':'TV (Yatay)'],
  {t:'Oynatıcı',i:'▶',r:['player','engine','qm','aspect','buf']},
  {t:'Program rehberi',i:'▤',r:['epgOn','epgUrl','epgShift','epgHrs','@epgnow']},
  {t:'Listeler',i:'☰',r:['@qr','@reload','@lists']},
