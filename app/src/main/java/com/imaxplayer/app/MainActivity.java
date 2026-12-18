@@ -176,31 +176,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean hasExo() { return true; }
 
-        @JavascriptInterface
+                   @JavascriptInterface
         public void playExo(String url, boolean mini) {
             runOnUiThread(() -> {
                 exoActive = true;
-                web.setBackgroundColor(Color.TRANSPARENT);
-                videoFrame.setVisibility(View.VISIBLE);
                 web.setBackgroundColor(0x00000000);
-web.invalidate();
-
-                    private void setMiniBounds(boolean mini) {
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) videoFrame.getLayoutParams();
-        if (mini) {
-            int h = getResources().getDisplayMetrics().heightPixels;
-            int top = (int) (62 * getResources().getDisplayMetrics().density);
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.height = (int) (h * 0.28f);
-            lp.topMargin = top;
-        } else {
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.topMargin = 0;
+                web.invalidate();
+                videoFrame.setVisibility(View.VISIBLE);
+                setMiniBounds(mini);
+                exo.setMediaItem(MediaItem.fromUri(url));
+                exo.prepare();
+                exo.setPlayWhenReady(true);
+            });
         }
-        videoFrame.setLayoutParams(lp);
-    }
-
 
         @JavascriptInterface
         public void setExoMini(boolean mini) {
@@ -365,7 +353,7 @@ web.invalidate();
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) videoFrame.getLayoutParams();
         if (mini) {
             int h = getResources().getDisplayMetrics().heightPixels;
-            int top = (int) (56 * getResources().getDisplayMetrics().density);
+            int top = (int) (62 * getResources().getDisplayMetrics().density);
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.height = (int) (h * 0.28f);
             lp.topMargin = top;
@@ -376,6 +364,8 @@ web.invalidate();
         }
         videoFrame.setLayoutParams(lp);
     }
+         
+        
 
     private ServerSocket srv;
     private volatile String pending = "";
