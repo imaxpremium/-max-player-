@@ -6,8 +6,22 @@ const hasExo=!!(AT&&AT.hasExo&&AT.hasExo());
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= Ayarlar ================= */
-const DEF={theme:'mert',accent:'red',fs:100,numbers:1,player:'internal',engine:'exo',qm:'max',aspect:'fit',buf:10,
- epgOn:1,epgUrl:'',epgShift:0,epgHrs:6,resume:0,confirmExit:1,autoNextEp:1};
+    private void setMiniBounds(boolean mini) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) videoFrame.getLayoutParams();
+        if (mini) {
+            int h = getResources().getDisplayMetrics().heightPixels;
+            int top = (int) (62 * getResources().getDisplayMetrics().density);
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.height = (int) (h * 0.28f);
+            lp.topMargin = top;
+        } else {
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.topMargin = 0;
+        }
+        videoFrame.setLayoutParams(lp);
+    }
+
 let S;try{S=JSON.parse(localStorage.imax||localStorage.iptv)}catch(e){}
 S=S||{};S.lists=S.lists||[];S.favs=S.favs||[];S.recent=S.recent||[];S.cfg=Object.assign({},DEF,S.cfg||{});
 const C=S.cfg;
@@ -49,6 +63,8 @@ const RW={
  epgHrs:['Otomatik yenileme',[1,3,6,12,24],v=>v+' saatte bir'],
  resume:['Açılışta son kanalı aç',[0,1],onoff],
  confirmExit:['Çıkışta sor',[1,0],onoff]};
+ numbers:['Kanal numaraları',[1,0],onoff],
+ adult:['Yetişkin içerik (+18)',[0,1],v=>v?'Açık (Göster)':'Kapalı (Gizli)'],
 
 const ACT={
  '@epgnow':'Rehberi şimdi güncelle',
@@ -67,7 +83,8 @@ const SECS=[
  {t:'Oynatma & 4K',i:'▶',r:['player','engine','qm','aspect','buf','autoNextEp']},
  {t:'TV rehberi',i:'▤',r:['epgOn','epgUrl','epgShift','epgHrs','@epgnow']},
  {t:'Listeler & Geçmiş',i:'☰',r:['@qr','@reload','@lists','@clrlive','@clrvod','@clrser']},
- {t:'Genel & Hakkında',i:'⚙',r:['resume','confirmExit','@reset','@about']}];
+
+ {t:'Genel & Hakkında',i:'⚙',r:['adult','resume','confirmExit','@reset','@about']}];
 
 /* ================= Durum ================= */
 let qs='user',lastStall=0,streamOn=false,lg=0,nerr=0,exp='',data={live:[],vod:[],series:[],eps:[],tvg:[]},
@@ -229,13 +246,18 @@ function renderHome(){const l=S.lists.find(x=>x.id===S.active);
  const mkRec=arr=>arr.length?arr.map(c=>`<div class="rec-item" data-a="recplay" data-u="${esc(c.url)}"><span class="rec-del" data-a="recdel" data-u="${esc(c.url)}">✕</span><div class="rec-circle">${c.logo?`<img src="${esc(c.logo)}" onerror="this.remove()">`:ini(c)}</div><small>${esc(c.name)}</small></div>`).join(''):'<div class="m" style="font-size:1.15rem">Henüz izlenen yok</div>';
  $('#mh-rec-live').innerHTML=mkRec(recLive);
  $('#mh-rec-vod').innerHTML=mkRec(recVod)}
-/* ================= 2. Gezinti, Günün Maçları & Radio Browser ================= */
+/* ================= 2. Gezinti, Günün Maçları & Radio Browser ================= 
+const isAdult=c=>/\b(adult|xxx|\+18|18\+|erotik|erotic|porn|sex|yetişkin|yetiskin)\b/i.test((c.group||'')+' '+(c.name||''));
+const filterSafe=arr=>C.adult?arr:arr.filter(c=>!isAdult(c));
+const all=()=>filterSafe(data.live.concat(data.vod,data.series));
+
 function getTabSource(){
  if(tab==='fav')return all().filter(c=>S.favs.includes(c.url));
  if(tab==='rec'){const m=all();return S.recent.map(u=>m.find(c=>c.url===u)).filter(Boolean)}
- if(tab==='radio')return radioMode==='web'?webRadios:data.live.filter(c=>/radyo|radio|fm|müzik|muzik/i.test((c.group||'')+' '+c.name)).map(c=>Object.assign({},c,{isRadio:1}));
- return data[tab]||[];
+ if(tab==='radio')return radioMode==='web'?webRadios:filterSafe(data.live).filter(c=>/radyo|radio|fm|müzik|muzik/i.test((c.group||'')+' '+c.name)).map(c=>Object.assign({},c,{isRadio:1}));
+ return filterSafe(data[tab]||[]);
 }
+
 
 function items(){
  let a=getTabSource();
