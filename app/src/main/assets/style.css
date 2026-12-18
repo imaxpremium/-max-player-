@@ -360,3 +360,28 @@ body.mob #home{padding:max(1.2rem,env(safe-area-inset-top)) 1.4rem calc(6.6rem +
 .rec-circle img{width:100%;height:100%;object-fit:contain}
 .rec-del{position:absolute;top:-.2rem;right:.3rem;width:2.3rem;height:2.3rem;border-radius:50%;background:#22252f;border:.15rem solid #0d0e12;color:#d0d4de;font-size:1.1rem;display:grid;place-items:center;z-index:2}
 .rec-item small{display:block;font-size:1.1rem;color:#c5c9d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ==== 1. RESİMDEKİ PROFESYONEL OYNATICI BARI ==== */
+#ctl{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:25!important;padding:4rem 2.2rem 1.4rem!important;background:linear-gradient(transparent,rgba(0,0,0,.78) 28%,rgba(0,0,0,.95) 100%)!important}
+#ctl .ipanel{display:flex!important;align-items:center!important;gap:1.4rem!important;width:100%!important}
+#ctl #il{display:block!important;width:6.2rem!important;height:6.2rem!important;object-fit:contain!important;flex:none!important}
+#ctl .imain{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:.35rem!important}
+#ctl .itop-row{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:.65rem!important}
+#ctl #ich-num{color:#ff5a5a!important;font-size:1.85rem!important;font-weight:800!important}
+#ctl #ich-name{color:#fff!important;font-size:1.95rem!important;font-weight:800!important;margin-right:.3rem!important}
+#ctl .tbadge{padding:.22rem .65rem!important;border-radius:.45rem!important;background:rgba(255,255,255,.15)!important;border:none!important;color:#eef2ff!important;font-size:1.1rem!important;font-weight:600!important;line-height:1.2!important}
+#ctl .iprog-row{display:flex!important;align-items:center!important;gap:.8rem!important;font-size:1.3rem!important;color:#d0d5e2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ctl .iprog-row b{font-weight:500!important;color:#f4f6fc!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ctl .ibar-wrap{display:flex!important;align-items:center!important;gap:1.2rem!important;margin-top:.15rem!important}
+#ctl #ib{flex:1!important;height:.38rem!important;background:rgba(255,255,255,.22)!important;border-radius:.3rem!important;margin:0!important;overflow:hidden!important}
+#ctl #ib i{background:#ff4b4b!important;height:100%!important}
+#ctl #tm{color:#b8bfd1!important;font-size:1.1rem!important;white-space:nowrap!important;flex:none!important}
+#ctl #ic{color:#fff!important;font-size:2.2rem!important;font-weight:700!important;line-height:1!important;flex:none!important}
+#ctl #inext{color:#aeb6c8!important;font-size:1.15rem!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* Alt Kare Butonlar */
+#ctl .ctls{display:none!important;gap:.85rem!important;overflow-x:auto!important;padding:.8rem 0 0!important;margin-top:.8rem!important;background:transparent!important;border-radius:0!important}
+#ctl.menu .ctls{display:flex!important}
+#ctl .tl{flex:none!important;width:8.6rem!important;min-width:8.6rem!important;padding:1rem .5rem!important;border-radius:1.1rem!important;background:rgba(24,30,48,.88)!important;border:.08rem solid rgba(255,255,255,.1)!important;text-align:center!important}
+#ctl .tl i{font-size:1.85rem!important;margin-bottom:.35rem!important;color:#fff!important}
+#ctl .tl b{font-size:1.1rem!important;font-weight:600!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ctl .tl small{font-size:.92rem!important;color:#9aa3b8!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
