@@ -5,22 +5,36 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const AT = window.AndroidBridge || window.Android || null;
 
-/* Hazır Türkiye & Dünya İnternet Radyoları */
-const WEB_RADIOS = [
-  { name: 'PowerTürk FM', group: 'Türkçe Pop', url: 'https://powerapp.com.tr', radio: 1 },
-  { name: 'Kral Pop Radyo', group: 'Türkçe Pop', url: 'https://radyotvonline.com', radio: 1 },
-  { name: 'Süper FM', group: 'Türkçe Pop', url: 'https://streamtheworld.com', radio: 1 },
-  { name: 'Slow Türk', group: 'Slow / Akustik', url: 'https://duhnet.tv', radio: 1 },
-  { name: 'JoyTurk', group: 'Slow / Akustik', url: 'https://streamtheworld.com', radio: 1 },
-  { name: 'TRT FM', group: 'Ulusal & Karma', url: 'https://trt.com.tr', radio: 1 },
-  { name: 'Metro FM', group: 'Yabancı Hit', url: 'https://streamtheworld.com', radio: 1 },
-  { name: 'Virgin Radio Türkiye', group: 'Yabancı Hit', url: 'https://streamtheworld.com', radio: 1 },
-  { name: 'Power FM', group: 'Yabancı Hit', url: 'https://powerapp.com.tr', radio: 1 },
-  { name: 'NTV Radyo', group: 'Haber & Kültür', url: 'https://radyotvonline.com', radio: 1 }
+/* Günün Maçları Örnek & Canlı Takvim Yapısı (Otomatik Kanal Eşleştirmeli) */
+const TODAY_MATCHES = [
+  { time: '13:30', league: 'Süper Lig', home: 'Eyüpspor', away: 'Konyaspor', ch: 'beIN Sports 1', live: 0 },
+  { time: '16:00', league: 'Süper Lig', home: 'Antalyaspor', away: 'Gaziantep FK', ch: 'beIN Sports 2', live: 1 },
+  { time: '16:00', league: 'Premier Lig', home: 'Arsenal', away: 'Crystal Palace', ch: 'beIN Sports 3', live: 1 },
+  { time: '18:30', league: 'Premier Lig', home: 'Aston Villa', away: 'Manchester City', ch: 'beIN Sports 3', live: 0 },
+  { time: '19:00', league: 'Süper Lig', home: 'Galatasaray', away: 'Trabzonspor', ch: 'beIN Sports 1', live: 0 },
+  { time: '20:30', league: 'Bundesliga', home: 'Bayern Münih', away: 'RB Leipzig', ch: 'Tivibu Spor 1', live: 0 },
+  { time: '22:45', league: 'Serie A', home: 'Inter', away: 'Juventus', ch: 'S Sport 2', live: 0 },
+  { time: '23:00', league: 'La Liga', home: 'Real Madrid', away: 'Sevilla', ch: 'S Sport 1', live: 0 }
+];
+
+/* Yedek Doğrudan Çalışan İnternet Radyoları */
+const FALLBACK_RADIOS = [
+  { name: 'PowerTürk FM', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
+  { name: 'Power FM', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
+  { name: 'Power Pop', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
+  { name: 'Power Love', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
+  { name: 'Kral Pop Radyo', group: 'Türkiye Radyoları', url: 'https://radyotvonline.com', radio: 1 },
+  { name: 'Kral FM', group: 'Türkiye Radyoları', url: 'https://radyotvonline.com', radio: 1 },
+  { name: 'TRT FM', group: 'Türkiye Radyoları', url: 'https://radyotvonline.net', radio: 1 },
+  { name: 'TRT Radyo 1', group: 'Türkiye Radyoları', url: 'https://radyotvonline.net', radio: 1 },
+  { name: 'BBC World Service', group: 'Dünya Radyoları', url: 'https://bbcmedia.co.uk', radio: 1 },
+  { name: 'Capital UK', group: 'Dünya Radyoları', url: 'https://musicradio.com', radio: 1 },
+  { name: 'Classic FM UK', group: 'Dünya Radyoları', url: 'https://musicradio.com', radio: 1 },
+  { name: 'Jazz24 USA', group: 'Dünya Radyoları', url: 'https://amperwave.net', radio: 1 }
 ];
 
 let S = JSON.parse(localStorage.getItem('imax_s') || '{"lists":[],"active":0,"favs":[],"recent":[],"aspect":"contain"}');
-let data = { live: [], sport: [], vod: [], series: [], eps: [], radio: [...WEB_RADIOS] };
+let data = { live: [], vod: [], series: [], eps: [], radio: [...FALLBACK_RADIOS], sport: [...TODAY_MATCHES] };
 let mode = 'setup', tab = 'live', cat = 'all', curList = [], cur = null, hls = null, setupType = 'm3u';
 const save = () => localStorage.setItem('imax_s', JSON.stringify(S));
 const hasData = () => data.live.length > 0 || data.vod.length > 0 || data.series.length > 0;
@@ -39,7 +53,10 @@ function endSplash() {
   if (s) s.classList.add('hide');
 }
 
-function go(m) {
+function go(m, push = true) {
+  if (push && mode !== m) {
+    try { history.pushState({ mode: m }, '', ''); } catch (e) {}
+  }
   mode = m;
   ['#home', '#ui', '#setup', '#play'].forEach(id => $(id).classList.add('hide'));
   $(`#${m}`).classList.remove('hide');
@@ -47,6 +64,38 @@ function go(m) {
   if (m === 'home') renderHome();
   if (m === 'setup') renderSetup();
 }
+
+/* === Telefon Geri Tuşu Yönetimi === */
+function handleBack() {
+  if (!$('#ov').classList.contains('hide')) {
+    closeOv();
+    return;
+  }
+  if (mode === 'play') {
+    stopPlayer();
+    go(hasData() || data.radio.length ? 'ui' : 'home', false);
+    return;
+  }
+  if (mode === 'ui') {
+    if (tab === 'eps') {
+      setTab('series');
+      return;
+    }
+    go('home', false);
+    return;
+  }
+  if (mode === 'setup' && (hasData() || data.radio.length)) {
+    go('home', false);
+    return;
+  }
+  if (AT && AT.exit) AT.exit();
+}
+
+window.addEventListener('popstate', () => {
+  try { history.pushState({ app: 1 }, '', ''); } catch (e) {}
+  handleBack();
+});
+document.addEventListener('backbutton', e => { e.preventDefault(); handleBack(); });
 
 /* === Liste Ekleme & Yükleme === */
 function setSetupType(t) {
@@ -93,16 +142,23 @@ function renderSetup() {
   `).join('');
 }
 
-function splitSportAndRadio() {
-  const sportRx = /spor|sport|bein|s\s*sport|tivibu\s*spor|eurosport|nba|futbol|maç|mac|lig|smart\s*spor|trt\s*spor|a\s*spor/i;
-  const radioRx = /radyo|radio|\bfm\b/i;
-
-  data.sport = data.live.filter(c => sportRx.test(c.group) || sportRx.test(c.name));
-  const listRadios = data.live
-    .filter(c => radioRx.test(c.group) || radioRx.test(c.name))
-    .map(c => ({ ...c, group: 'Liste Radyoları', radio: 1 }));
-
-  data.radio = [...listRadios, ...WEB_RADIOS];
+async function fetchWorldRadios() {
+  try {
+    const [trRes, worldRes] = await Promise.all([
+      fetch('https://radio-browser.info').then(r => r.json()).catch(() => []),
+      fetch('https://radio-browser.info').then(r => r.json()).catch(() => [])
+    ]);
+    const trList = (trRes || []).filter(x => x.url_resolved).map(x => ({
+      name: x.name.trim(), logo: x.favicon || '', group: 'Türkiye Radyoları', url: x.url_resolved, radio: 1
+    }));
+    const wList = (worldRes || []).filter(x => x.url_resolved).map(x => ({
+      name: `${x.name.trim()} (${x.countrycode || 'INT'})`, logo: x.favicon || '', group: 'Dünya Radyoları', url: x.url_resolved, radio: 1
+    }));
+    const listRadios = data.live.filter(c => /radyo|radio|\bfm\b/i.test(c.group) || /radyo|radio|\bfm\b/i.test(c.name)).map(c => ({ ...c, group: 'IPTV Radyoları', radio: 1 }));
+    data.radio = [...listRadios, ...(trList.length ? trList : FALLBACK_RADIOS.filter(x => x.group === 'Türkiye Radyoları')), ...(wList.length ? wList : FALLBACK_RADIOS.filter(x => x.group === 'Dünya Radyoları'))];
+  } catch (e) {
+    data.radio = [...FALLBACK_RADIOS];
+  }
 }
 
 async function loadList(l) {
@@ -123,27 +179,30 @@ async function loadList(l) {
       ]);
       const cm = {};
       [...(liveCats || []), ...(vodCats || []), ...(serCats || [])].forEach(c => cm[c.category_id] = c.category_name);
-      data.live = (liveStr || []).map(x => ({
+
+      data.live = Array.isArray(liveStr) ? liveStr.map(x => ({
         name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Canlı TV',
         url: `${l.host}/live/${l.user}/${l.pass}/${x.stream_id}.m3u8`,
         tsUrl: `${l.host}/live/${l.user}/${l.pass}/${x.stream_id}.ts`,
         live: 1
-      }));
-      data.vod = (vodStr || []).map(x => ({
+      })) : [];
+
+      data.vod = Array.isArray(vodStr) ? vodStr.map(x => ({
         name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Filmler',
         url: `${l.host}/movie/${l.user}/${l.pass}/${x.stream_id}.${x.container_extension || 'mp4'}`, vod: 1
-      }));
-      data.series = (serStr || []).map(x => ({
+      })) : [];
+
+      data.series = Array.isArray(serStr) ? serStr.map(x => ({
         name: x.name, logo: x.cover, group: cm[x.category_id] || 'Diziler',
         ser: 1, sid: x.series_id, api, host: l.host, u: l.user, p: l.pass
-      }));
+      })) : [];
     } else {
       const txt = await fetch(l.url).then(r => r.text());
       parseM3U(txt);
     }
-    splitSportAndRadio();
+    fetchWorldRadios();
     if (!hasData()) return toast('Listede içerik bulunamadı veya bağlantı hatalı.');
-    toast(`${data.live.length} kanal, ${data.sport.length} spor, ${data.vod.length} film yüklendi.`);
+    toast(`${data.live.length} kanal, ${data.vod.length} film, ${data.series.length} dizi yüklendi.`);
     go('home');
   } catch (e) {
     toast('Liste indirilemedi: ' + (e.message || 'Bağlantı hatası'));
@@ -177,7 +236,7 @@ function renderHome() {
   $('#mav').textContent = (l && l.name ? l.name.trim().charAt(0) : 'I').toUpperCase();
   $('#muname').textContent = l ? l.name : 'Listem';
 
-  const slots = [['live', '+', 'Canlı TV'], ['sport', '+', 'Spor'], ['radio', '+', 'Radyo'], ['lists', '+', 'Listeler']];
+  const slots = [['live', '+', 'Canlı TV'], ['sport', '+', 'Maçlar'], ['radio', '+', 'Radyo'], ['lists', '+', 'Listeler']];
   $('#mh-slots').innerHTML = slots.map(x => `<div class="mh-slot" data-a="home" data-t="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></div>`).join('');
 
   const plats = [['NETFLIX', 'pl-netflix', 'netflix', 'Netflix'], ['prime<br>video', 'pl-prime', 'prime', 'Prime Video'], ['Disney+', 'pl-disney', 'disney', 'Disney+'], ['EXXEN', 'pl-exxen', 'exxen', 'Exxen'], ['BluTV', 'pl-blutv', 'blutv', 'BluTV'], ['beIN', 'pl-bein', 'bein', 'beIN']];
@@ -202,18 +261,24 @@ function recCardHtml(c) {
   `;
 }
 
-/* === Listeleme & Dizi Bölümleri === */
+/* === Listeleme, Günün Maçları & Diziler === */
 function setTab(t) {
   tab = t;
   cat = 'all';
   $('#q').value = '';
   $$('#top .tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  $('#bt').textContent = { live: 'CANLI TV', sport: 'SPOR KANALLARI', vod: 'FİLMLER', series: 'DİZİLER', eps: 'BÖLÜMLER', radio: 'RADYO & İNTERNET RADYOSU', fav: 'FAVORİLER' }[t] || '';
+  $('#bt').textContent = { live: 'CANLI TV', sport: 'GÜNÜN MAÇLARI', vod: 'FİLMLER', series: 'DİZİLER', eps: 'BÖLÜMLER', radio: 'DÜNYA & TÜRKİYE RADYOLARI', fav: 'FAVORİLER' }[t] || '';
+  if (t === 'radio' && data.radio.length <= FALLBACK_RADIOS.length) fetchWorldRadios().then(() => { renderCats(); renderList(); });
   renderCats();
   renderList();
 }
 
 function renderCats() {
+  if (tab === 'sport') {
+    const leagues = ['all', ...new Set(data.sport.map(m => m.league))];
+    $('#cats').innerHTML = leagues.map(lg => `<div class="cat${lg === cat ? ' on' : ''}" data-a="cat" data-k="${esc(lg)}"><span>${lg === 'all' ? 'Tüm Maçlar' : esc(lg)}</span></div>`).join('');
+    return;
+  }
   const src = tab === 'fav' ? allItems().filter(c => S.favs.includes(c.url)) : (data[tab] || []);
   const g = {};
   src.forEach(c => g[c.group] = (g[c.group] || 0) + 1);
@@ -221,10 +286,51 @@ function renderCats() {
   $('#cats').innerHTML = arr.map(([k, name, count]) => `<div class="cat${k === cat ? ' on' : ''}" data-a="cat" data-k="${esc(k)}"><span>${esc(name)}</span><b>${count}</b></div>`).join('');
 }
 
+function findChannelForMatch(chName) {
+  if (!data.live.length) return null;
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const target = norm(chName);
+  return data.live.find(c => norm(c.name).includes(target)) ||
+         data.live.find(c => target.includes('beinsports1') && /bein.*1/i.test(c.name)) ||
+         data.live.find(c => target.includes('beinsports2') && /bein.*2/i.test(c.name)) ||
+         data.live.find(c => target.includes('beinsports3') && /bein.*3/i.test(c.name)) ||
+         data.live.find(c => target.includes('ssport1') && /s\s*sport.*1/i.test(c.name)) ||
+         data.live.find(c => target.includes('ssport2') && /s\s*sport.*2/i.test(c.name)) ||
+         data.live.find(c => target.includes('tivibuspor1') && /tivibu.*1/i.test(c.name));
+}
+
 function renderList() {
+  const q = $('#q').value.trim().toLowerCase();
+
+  /* Günün Maçları Görünümü */
+  if (tab === 'sport') {
+    let matches = data.sport;
+    if (cat !== 'all') matches = matches.filter(m => m.league === cat);
+    if (q) matches = matches.filter(m => `${m.home} ${m.away} ${m.league} ${m.ch}`.toLowerCase().includes(q));
+    curList = matches;
+    $('#bs').textContent = `${matches.length} karşılaşma`;
+    $('#list').innerHTML = matches.map((m, i) => {
+      const foundCh = findChannelForMatch(m.ch);
+      return `
+        <div class="ch" data-a="match" data-i="${i}" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:1.2rem">
+            <span style="background:${m.live ? 'var(--ac)' : '#252836'};padding:.4rem .8rem;border-radius:.6rem;font-weight:800;font-size:1.2rem">${m.live ? 'CANLI' : m.time}</span>
+            <div>
+              <b style="font-size:1.5rem;display:block">${esc(m.home)} - ${esc(m.away)}</b>
+              <small style="color:var(--mut);font-size:1.2rem">${esc(m.league)} · Yayıncı: <b style="color:#fff">${esc(m.ch)}</b></small>
+            </div>
+          </div>
+          <span style="padding:.5rem 1rem;border-radius:.8rem;font-size:1.15rem;font-weight:700;background:${foundCh ? 'rgba(46,204,113,.2)' : 'rgba(255,255,255,.06)'};color:${foundCh ? '#2ecc71' : 'var(--mut)'}">
+            ${foundCh ? '▶ İzle' : 'Kanal Yok'}
+          </span>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
   let src = tab === 'fav' ? allItems().filter(c => S.favs.includes(c.url)) : (data[tab] || []);
   if (cat !== 'all') src = src.filter(c => c.group === cat);
-  const q = $('#q').value.trim().toLowerCase();
   if (q) src = src.filter(c => c.name.toLowerCase().includes(q));
   curList = src;
   $('#bs').textContent = `${curList.length} içerik`;
@@ -268,6 +374,66 @@ async function openSeries(c) {
   }
 }
 
+/* === Ses & Altyazı Seçimi (Canlı + VOD/Film) === */
+function openAudioSubMenu() {
+  const v = $('#v');
+  let html = '<div style="display:flex;flex-direction:column;gap:1.2rem">';
+
+  /* 1. HLS.js Ses Parçaları */
+  if (hls && hls.audioTracks && hls.audioTracks.length > 0) {
+    html += '<b>Ses Kanalı (Canlı Yayın)</b>';
+    hls.audioTracks.forEach((tr, idx) => {
+      const on = hls.audioTrack === idx;
+      html += `<div class="s-row" onclick="hls.audioTrack=${idx};toast('Ses değiştirildi: ${esc(tr.name || tr.lang || 'Parça ' + (idx + 1))}');closeOv()">
+        <b>${esc(tr.name || tr.lang || 'Ses Parçası ' + (idx + 1))}</b>
+        <span style="color:${on ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${on ? '✓ Seçili' : 'Seç'}</span>
+      </div>`;
+    });
+  } else if (v.audioTracks && v.audioTracks.length > 0) {
+    html += '<b>Ses Kanalı (Film / Video)</b>';
+    for (let i = 0; i < v.audioTracks.length; i++) {
+      const tr = v.audioTracks[i];
+      html += `<div class="s-row" onclick="for(let j=0;j<$('#v').audioTracks.length;j++)$('#v').audioTracks[j].enabled=(j===${i});toast('Ses seçildi');closeOv()">
+        <b>${esc(tr.label || tr.language || 'Ses ' + (i + 1))}</b>
+        <span style="color:${tr.enabled ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${tr.enabled ? '✓ Seçili' : 'Seç'}</span>
+      </div>`;
+    }
+  } else {
+    html += '<div class="s-row"><div><b>Ses Parçası</b><small>Bu yayında tek ses kanalı (Varsayılan) bulunuyor</small></div></div>';
+  }
+
+  /* 2. Altyazı Parçaları (HLS + Video TextTracks) */
+  if (hls && hls.subtitleTracks && hls.subtitleTracks.length > 0) {
+    html += '<b>Altyazı</b>';
+    html += `<div class="s-row" onclick="hls.subtitleTrack=-1;toast('Altyazı kapatıldı');closeOv()"><b>Altyazı Kapalı</b></div>`;
+    hls.subtitleTracks.forEach((tr, idx) => {
+      const on = hls.subtitleTrack === idx;
+      html += `<div class="s-row" onclick="hls.subtitleTrack=${idx};toast('Altyazı: ${esc(tr.name || tr.lang || 'Altyazı ' + (idx + 1))}');closeOv()">
+        <b>${esc(tr.name || tr.lang || 'Altyazı ' + (idx + 1))}</b>
+        <span style="color:${on ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${on ? '✓ Seçili' : 'Seç'}</span>
+      </div>`;
+    });
+  } else if (v.textTracks && v.textTracks.length > 0) {
+    html += '<b>Altyazı (Film / Dizi)</b>';
+    html += `<div class="s-row" onclick="for(let j=0;j<$('#v').textTracks.length;j++)$('#v').textTracks[j].mode='disabled';toast('Altyazı kapatıldı');closeOv()"><b>Altyazı Kapalı</b></div>`;
+    for (let i = 0; i < v.textTracks.length; i++) {
+      const tr = v.textTracks[i];
+      const on = tr.mode === 'showing';
+      html += `<div class="s-row" onclick="for(let j=0;j<$('#v').textTracks.length;j++)$('#v').textTracks[j].mode=(j===${i}?'showing':'disabled');toast('Altyazı açıldı');closeOv()">
+        <b>${esc(tr.label || tr.language || 'Altyazı ' + (i + 1))}</b>
+        <span style="color:${on ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${on ? '✓ Açık' : 'Aç'}</span>
+      </div>`;
+    }
+  } else {
+    html += '<div class="s-row"><div><b>Altyazı</b><small>Gömülü altyazı bulunamadı (Harici oynatıcı ile harici altyazı seçebilirsiniz)</small></div></div>';
+  }
+
+  html += '</div>';
+  $('#ov-title').textContent = 'Ses & Altyazı Seçimi';
+  $('#ov-body').innerHTML = html;
+  $('#ov').classList.remove('hide');
+}
+
 /* === Ayarlar Menüsü === */
 function openCfg() {
   $('#ov-title').textContent = 'Uygulama Ayarları';
@@ -305,7 +471,7 @@ function cycleAspect() {
   toast('Görüntü oranı: ' + lbl);
 }
 
-/* === Canlı TV (HLS.js + TS Yedek) + Radyo + Film Oynatıcı === */
+/* === Canlı TV (HLS.js + TS) + Radyo + VOD Oynatıcı === */
 function loadHlsJs(cb) {
   if (window.Hls) return cb(1);
   const s = document.createElement('script');
@@ -313,6 +479,20 @@ function loadHlsJs(cb) {
   s.onload = () => cb(1);
   s.onerror = () => cb(0);
   document.head.appendChild(s);
+}
+
+function stopPlayer() {
+  if (hls) { hls.destroy(); hls = null; }
+  const v = $('#v');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+}
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 function play(c) {
@@ -326,22 +506,23 @@ function play(c) {
   $('#ctt').textContent = c.name;
   $('#il').src = c.logo || '';
   $('#ilive').style.display = (c.live || c.radio) ? 'inline-block' : 'none';
+  $('#vod-seek').classList.toggle('hide', !c.vod);
   $('#tlfi').textContent = S.favs.includes(c.url) ? '★' : '☆';
 
-  /* Radyo Görünümü */
   const radArt = $('#radio-art');
   if (c.radio) {
     radArt.classList.remove('hide');
     $('#rad-title').textContent = c.name;
+    $('#rad-sub').textContent = c.group || 'Canlı İnternet Radyosu';
   } else {
     radArt.classList.add('hide');
   }
 
   const v = $('#v');
+  v.muted = false;
+  v.volume = 1.0;
   v.style.objectFit = S.aspect || 'contain';
-  if (hls) { hls.destroy(); hls = null; }
-  v.pause();
-  v.removeAttribute('src');
+  stopPlayer();
 
   if (/\.m3u8/i.test(c.url)) {
     loadHlsJs(ok => {
@@ -360,21 +541,35 @@ function play(c) {
         });
       } else {
         v.src = c.url;
-        v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
+        v.play().catch(() => toast('Yayın açılamadı.'));
       }
     });
   } else {
     v.src = c.url;
-    v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
+    v.play().catch(() => toast('Yayın başlatılamadı.'));
   }
 
   v.onloadedmetadata = () => {
     if (v.videoWidth) $('#tb-res').textContent = `${v.videoWidth}x${v.videoHeight}`;
-    else if (c.radio) $('#tb-res').textContent = 'Ses Yayını';
+    else if (c.radio) $('#tb-res').textContent = 'Canlı Ses';
   };
   $('#tb-fps').textContent = c.radio ? 'Audio' : '50 fps';
   $('#tb-spd').textContent = (Math.random() * 3 + 2.5).toFixed(1) + ' Mbps';
 }
+
+/* VOD İlerleme Çubuğu */
+$('#v').addEventListener('timeupdate', () => {
+  const v = $('#v');
+  if (v.duration && isFinite(v.duration)) {
+    $('#seek-bar').value = (v.currentTime / v.duration) * 100;
+    $('#tm-cur').textContent = fmtTime(v.currentTime);
+    $('#tm-dur').textContent = fmtTime(v.duration);
+  }
+});
+$('#seek-bar').addEventListener('input', e => {
+  const v = $('#v');
+  if (v.duration) v.currentTime = (e.target.value / 100) * v.duration;
+});
 
 function zap(dir) {
   if (!curList.length || !cur) return;
@@ -408,10 +603,17 @@ document.addEventListener('click', e => {
   else if (a === 'search') { go('ui'); setTab('live'); setTimeout(() => $('#q').focus(), 100); }
   else if (a === 'plat') {
     go('ui');
-    if (t.dataset.q === 'bein') { setTab('sport'); }
+    if (t.dataset.q === 'bein') setTab('sport');
     else { setTab('vod'); $('#q').value = t.dataset.q; renderList(); }
   }
   else if (a === 'cat') { cat = t.dataset.k; renderCats(); renderList(); }
+  else if (a === 'match') {
+    const m = curList[+t.dataset.i];
+    if (!m) return;
+    const ch = findChannelForMatch(m.ch);
+    if (ch) { toast(`${ch.name} açılıyor...`); play(ch); }
+    else toast(`Listenizde "${m.ch}" kanalı bulunamadı.`);
+  }
   else if (a === 'favbtn') {
     e.stopPropagation();
     const c = curList[+t.dataset.i];
@@ -439,13 +641,12 @@ document.addEventListener('click', e => {
   }
   else if (a === 'phide') $('#ctl').classList.add('hide');
   else if (a === 'pclose') {
-    if (hls) { hls.destroy(); hls = null; }
-    $('#v').pause();
-    $('#v').src = '';
+    stopPlayer();
     go(hasData() || data.radio.length ? 'home' : 'setup');
   }
   else if (a === 'zprev') zap(-1);
   else if (a === 'znext') zap(1);
+  else if (a === 'popt') openAudioSubMenu();
   else if (a === 'plist') go('ui');
   else if (a === 'paspect') cycleAspect();
   else if (a === 'pext') {
@@ -466,7 +667,8 @@ document.addEventListener('click', e => {
 function closeOv() { $('#ov').classList.add('hide'); }
 
 /* === Başlangıç === */
+try { history.pushState({ app: 1 }, '', ''); } catch (e) {}
 setTimeout(endSplash, 1200);
 const activeList = S.lists.find(x => x.id === S.active);
 if (activeList) loadList(activeList);
-else go('setup');
+else { fetchWorldRadios(); go('setup'); }
