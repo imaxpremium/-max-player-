@@ -595,6 +595,11 @@ function loadHlsJs(cb) {
   document.head.appendChild(s);
 }
 
+  s.onload = () => cb(1);
+  s.onerror = () => cb(0);
+  document.head.appendChild(s);
+}
+
 function stopPlayer() {
   if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
   if (radioAudio) { try { radioAudio.pause(); radioAudio.src = ''; } catch (e) {} radioAudio = null; }
