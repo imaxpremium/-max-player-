@@ -933,67 +933,33 @@ setTimeout(endSplash,3500);$('#splash').addEventListener('click',endSplash);
 const last=S.lists.find(l=>l.id===S.active);
 if(last)loadList(last);else{boot=false;go('setup')}
 
-/* === Liste Ekleme & Xtream Geçiş Kesin Çözüm === */
-window.stype = window.stype || 'm3u';
+/* === Garantili Liste Kaydetme & Klavye Düzeltmesi === */
 function startEdit(i){if(!i)return;i.removeAttribute('readonly');i.readOnly=false;i.focus()}
 setInterval(()=>{document.querySelectorAll('input[readonly]').forEach(x=>{x.removeAttribute('readonly');x.readOnly=false})},400);
 
-function switchSetupTab(toXt){
-  window.stype = toXt ? 'xt' : 'm3u';
-  const btns = document.querySelectorAll('#setup .seg span, #setup .seg button, [data-a="type"]');
-  btns.forEach(b=>{
-    const isXtBtn = b.dataset.t==='xt' || /xtream/i.test(b.textContent);
-    b.classList.toggle('on', toXt ? isXtBtn : !isXtBtn);
-  });
-  const gm = document.getElementById('gm');
-  const gx = document.getElementById('gx');
-  if(gm) gm.classList.toggle('hide', toXt);
-  if(gx) gx.classList.toggle('hide', !toXt);
-}
-
-function handleSetupTap(e){
-  const inp = e.target.closest('input');
-  if(inp){inp.removeAttribute('readonly');inp.readOnly=false;inp.focus();return}
-  const t = e.target.closest('[data-a], .seg span, .seg button, .btn');
-  if(!t) return;
-  const a = t.dataset.a || '';
-  const txt = t.textContent || '';
-  if(a==='type' || /xtream|m3u/i.test(txt)){
-    e.preventDefault();
-    e.stopPropagation();
-    const toXt = t.dataset.t==='xt' || /xtream/i.test(txt);
-    switchSetupTab(toXt);
-  }
-  else if(a==='add' || /kaydet/i.test(txt)){
-    e.preventDefault();
-    if(typeof addList==='function') addList();
-  }
-  else if(a==='qr' || /qr/i.test(txt)){
-    e.preventDefault();
-    if(typeof openQr==='function') openQr();
-  }
-  else if(a==='open'){if(typeof loadList==='function') loadList(S.lists[+t.dataset.i])}
-  else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();if(typeof renderSetup==='function') renderSetup()}
-}
-document.addEventListener('touchend', handleSetupTap, {capture:true, passive:false});
-document.addEventListener('click', handleSetupTap, true);
-/* === Garantili Liste Kaydetme Fonksiyonu === */
 window.saveMyList = function() {
-  const isXt = document.getElementById('btn-xt').classList.contains('on');
-  const name = (document.getElementById('fn').value || '').trim() || 'Listem';
-  const l = { id: Date.now(), type: isXt ? 'xt' : 'm3u', name: name };
-  if (!isXt) {
-    l.url = (document.getElementById('fu').value || '').trim();
-    if (!l.url) return toast('Lütfen M3U adresini girin.');
-  } else {
-    l.host = (document.getElementById('fh').value || '').trim();
-    l.user = (document.getElementById('fx').value || '').trim();
-    l.pass = (document.getElementById('fp').value || '').trim();
-    if (!l.host || !l.user || !l.pass) return toast('Sunucu, kullanıcı adı ve şifre eksiksiz girilmelidir.');
+  try {
+    if(document.activeElement) document.activeElement.blur();
+    const isXt = document.getElementById('btn-xt').classList.contains('on');
+    const name = (document.getElementById('fn').value || '').trim() || 'Listem';
+    const l = { id: Date.now(), type: isXt ? 'xt' : 'm3u', name: name };
+    if (!isXt) {
+      l.url = (document.getElementById('fu').value || '').trim();
+      if (!l.url) { alert('Lütfen M3U adresini girin.'); return; }
+    } else {
+      l.host = (document.getElementById('fh').value || '').trim();
+      l.user = (document.getElementById('fx').value || '').trim();
+      l.pass = (document.getElementById('fp').value || '').trim();
+      if (!l.host || !l.user || !l.pass) { alert('Sunucu, kullanıcı adı ve şifre eksiksiz girilmelidir.'); return; }
+    }
+    S.lists.push(l);
+    save();
+    if (typeof renderSetup === 'function') renderSetup();
+    const st = document.getElementById('st');
+    if (st) st.textContent = 'Liste kaydedildi, kanallar yükleniyor...';
+    if (typeof loadList === 'function') loadList(l);
+  } catch (err) {
+    alert('Hata: ' + err.message);
   }
-  S.lists.push(l);
-  save();
-  if (typeof renderSetup === 'function') renderSetup();
-  toast('Liste kaydedildi ve yükleniyor...');
-  if (typeof loadList === 'function') loadList(l);
 };
+
