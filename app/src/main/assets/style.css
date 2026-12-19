@@ -223,3 +223,9 @@ html.exo-on.is-playing .scr{display:none!important}
 body.has-mini #main-hdr{background:var(--bg)!important;padding:.6rem 0!important;top:0!important;padding-top:max(.6rem,env(safe-area-inset-top))!important}
 html.no-bnav .scr,body.no-bnav .scr{padding-bottom:.5rem!important}
 
+/* Dokunmatik Engelleyen Görünmez Katmanları Kaldır */
+.hide, #splash[style*="none"] { display: none !important; pointer-events: none !important; }
+#bd.hide, #ctl.hide, #cfg.hide, #opt.hide, #epg.hide, #exit.hide, #qr.hide { pointer-events: none !important; display: none !important; }
+#mob-home { position: relative; z-index: 10; pointer-events: auto !important; }
+#mob-home * { pointer-events: auto; }
+body.mob #top { z-index: 999 !important; pointer-events: auto !important; }
