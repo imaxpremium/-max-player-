@@ -672,3 +672,162 @@ setTimeout(endSplash, 1200);
 const activeList = S.lists.find(x => x.id === S.active);
 if (activeList) loadList(activeList);
 else { fetchWorldRadios(); go('setup'); }
+/* =========================================================================
+   2. FAZ EKSTRA ÖZELLİKLER (Resume, Jenerik Atla, Sonraki Bölüm, PIN, Vitrin)
+   ========================================================================= */
+(function initPhase2() {
+  S.progress = S.progress || {};
+  S.pin = S.pin || '';
+  S.parental = S.parental || false;
+
+  /* 1. Kaldığın Yerden Devam Et (VOD & Dizi İlerleme Kaydı) */
+  const vEl = document.getElementById('v');
+  if (vEl) {
+    setInterval(() => {
+      if (cur && cur.vod && vEl.currentTime > 15 && vEl.duration > 60) {
+        S.progress[cur.url] = Math.floor(vEl.currentTime);
+        save();
+      }
+    }, 5000);
+  }
+
+  /* Oynatma Başladığında Kaldığı Yere Sar & Dizi Kontrollerini Göster */
+  const origPlay = window.play;
+  if (typeof origPlay === 'function') {
+    window.play = function(c) {
+      origPlay(c);
+      /* Dizi ise Jenerik Atla (+85sn) ve Sonraki Bölüm butonlarını ekle */
+      const ctls = document.querySelector('#ctl .ctls');
+      if (ctls) {
+        document.querySelectorAll('.p2-btn').forEach(el => el.remove());
+        if (c && c.vod) {
+          ctls.insertAdjacentHTML('afterbegin', `
+            <span class="tl f p2-btn" onclick="var v=document.getElementById('v');if(v.duration)v.currentTime=Math.min(v.duration,v.currentTime+85);toast('+85 sn Jenerik Atlandı')"><i>⏩</i><b>Jenerik Atla</b><small>+85 sn</small></span>
+            ${tab === 'eps' ? `<span class="tl f p2-btn" onclick="zap(1)"><i>⏭</i><b>Sonraki Bölüm</b><small>Otomatik</small></span>` : ''}
+          `);
+        }
+      }
+      /* Kaldığı saniye varsa devam ettir */
+      if (c && c.vod && S.progress[c.url] && S.progress[c.url] > 20) {
+        const sec = S.progress[c.url];
+        setTimeout(() => {
+          const v = document.getElementById('v');
+          if (v && v.duration > sec + 10) {
+            v.currentTime = sec;
+            toast(`Kaldığınız yerden devam ediliyor (${fmtTime(sec)})`);
+          }
+        }, 1200);
+      }
+    };
+  }
+
+  /* Bölüm bitince otomatik sonraki bölüme geç */
+  if (vEl) {
+    vEl.addEventListener('ended', () => {
+      if (cur && tab === 'eps') {
+        toast('Sonraki bölüme geçiliyor...');
+        setTimeout(() => zap(1), 1500);
+      }
+    });
+  }
+
+  /* 2. Ana Sayfaya "Yeni Eklenen Filmler & Diziler" Afiş Vitrini Ekle */
+  const origRenderHome = window.renderHome;
+  if (typeof origRenderHome === 'function') {
+    window.renderHome = function() {
+      origRenderHome();
+      const scrollBox = document.querySelector('#mob-home .mh-scroll');
+      if (!scrollBox) return;
+      let showcase = document.getElementById('mh-new-showcase');
+      if (!showcase) {
+        showcase = document.createElement('div');
+        showcase.id = 'mh-new-showcase';
+        scrollBox.appendChild(showcase);
+      }
+      const newVods = (data.vod || []).slice(-12).reverse();
+      const newSers = (data.series || []).slice(-12).reverse();
+      let html = '';
+      if (newVods.length) {
+        html += `<div class="mh-sec"><i>🎬</i> Yeni Eklenen Filmler</div><div class="mh-rec">` +
+          newVods.map(c => `
+            <div class="rec-item" style="width:9.5rem" onclick='play(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
+              <div class="rec-circle" style="border-radius:1rem;width:9rem;height:13rem;padding:0">
+                ${c.logo ? `<img src="${esc(c.logo)}" style="object-fit:cover;width:100%;height:100%" onerror="this.remove()">` : '🎬'}
+              </div>
+              <small>${esc(c.name)}</small>
+            </div>
+          `).join('') + `</div>`;
+      }
+      if (newSers.length) {
+        html += `<div class="mh-sec"><i>📺</i> Yeni Eklenen Diziler</div><div class="mh-rec">` +
+          newSers.map(c => `
+            <div class="rec-item" style="width:9.5rem" onclick='go("ui");setTab("series");openSeries(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
+              <div class="rec-circle" style="border-radius:1rem;width:9rem;height:13rem;padding:0">
+                ${c.logo ? `<img src="${esc(c.logo)}" style="object-fit:cover;width:100%;height:100%" onerror="this.remove()">` : '📺'}
+              </div>
+              <small>${esc(c.name)}</small>
+            </div>
+          `).join('') + `</div>`;
+      }
+      showcase.innerHTML = html;
+    };
+  }
+
+  /* 3. Ebeveyn Kontrolü (PIN Kilidi) */
+  const adultRx = /\+18|adult|xxx|erotik|porn/i;
+  const origRenderList = window.renderList;
+  if (typeof origRenderList === 'function') {
+    window.renderList = function() {
+      if (S.parental && S.pin && adultRx.test(cat)) {
+        const entered = prompt('Ebeveyn Kilidi Aktif! 4 haneli PIN kodunu girin:');
+        if (entered !== S.pin) {
+          toast('Hatalı PIN kodu!');
+          cat = 'all';
+        }
+      }
+      origRenderList();
+    };
+  }
+
+  /* Ayarlar Menüsüne Ebeveyn Kilidi Seçeneği Ekle */
+  const origOpenCfg = window.openCfg;
+  if (typeof origOpenCfg === 'function') {
+    window.openCfg = function() {
+      origOpenCfg();
+      const body = document.getElementById('ov-body');
+      if (body && body.firstElementChild) {
+        body.firstElementChild.insertAdjacentHTML('beforeend', `
+          <div class="s-row">
+            <div><b>Ebeveyn Kontrolü (+18 Kilit)</b><small>${S.parental ? 'Aktif (PIN: ****)' : 'Kapalı'}</small></div>
+            <button type="button" onclick="toggleParentalPin()">${S.parental ? 'Kapat' : 'PIN Belirle'}</button>
+          </div>
+        `);
+      }
+    };
+  }
+
+  window.toggleParentalPin = function() {
+    if (S.parental) {
+      const p = prompt('Kilidi kapatmak için mevcut PIN kodunu girin:');
+      if (p === S.pin) {
+        S.parental = false;
+        save();
+        toast('Ebeveyn kilidi kapatıldı.');
+        openCfg();
+      } else {
+        toast('Hatalı PIN!');
+      }
+    } else {
+      const p = prompt('Yeni 4 haneli Ebeveyn PIN kodu belirleyin:');
+      if (p && p.length >= 4) {
+        S.pin = p;
+        S.parental = true;
+        save();
+        toast('Ebeveyn kilidi aktif edildi.');
+        openCfg();
+      } else {
+        toast('En az 4 haneli bir şifre girin.');
+      }
+    }
+  };
+})();
