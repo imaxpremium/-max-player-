@@ -162,6 +162,16 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void exit() { runOnUiThread(() -> finishAffinity()); }
+        @JavascriptInterface
+        public int adjustVolume(int delta) {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return 50;
+            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+            int cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+            int next = Math.max(0, Math.min(max, cur + delta));
+            am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, next, 0);
+            return Math.round((next * 100f) / max);
+        }
 
         @JavascriptInterface
         public boolean isTV() {
