@@ -229,3 +229,7 @@ html.no-bnav .scr,body.no-bnav .scr{padding-bottom:.5rem!important}
 #mob-home { position: relative; z-index: 10; pointer-events: auto !important; }
 #mob-home * { pointer-events: auto; }
 body.mob #top { z-index: 999 !important; pointer-events: auto !important; }
+/* Listeler Ekranı Dokunmatik Düzeltmesi */
+#setup:not(.hide) { position: relative; z-index: 100 !important; pointer-events: auto !important; }
+#setup * { pointer-events: auto; }
+.hide { display: none !important; pointer-events: none !important; }
