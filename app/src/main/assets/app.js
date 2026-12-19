@@ -932,23 +932,27 @@ applyCfg();renderSetup();
 setTimeout(endSplash,3500);$('#splash').addEventListener('click',endSplash);
 const last=S.lists.find(l=>l.id===S.active);
 if(last)loadList(last);else{boot=false;go('setup')}
-/* === Liste Ekleme & Dokunmatik Klavye Düzeltmesi === */
-function startEdit(i){if(!i)return;i.readOnly=false;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
-document.addEventListener('DOMContentLoaded',()=>$$('input').forEach(x=>x.readOnly=false));
-setTimeout(()=>$$('input').forEach(x=>x.readOnly=false),500);
+
+/* === Liste Ekleme & Sanal Klavye Kesin Düzeltme === */
+function startEdit(i){if(!i)return;i.removeAttribute('readonly');i.readOnly=false;i.focus()}
+setInterval(()=>{document.querySelectorAll('input[readonly]').forEach(x=>{x.removeAttribute('readonly');x.readOnly=false})},400);
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-a]');
+  const inp=e.target.closest('input');
+  if(inp){inp.removeAttribute('readonly');inp.readOnly=false;inp.focus();return}
+  const t=e.target.closest('[data-a]')||e.target.closest('.seg span, .seg button, .btn');
   if(!t)return;
-  const a=t.dataset.a;
-  if(a==='type'){
-    stype=t.dataset.t;
-    $$('[data-a="type"]').forEach(b=>b.classList.toggle('on',b===t));
-    if($('#gm'))$('#gm').classList.toggle('hide',stype!=='m3u');
-    if($('#gx'))$('#gx').classList.toggle('hide',stype!=='xt');
+  const a=t.dataset.a||'';
+  if(a==='type'||t.textContent.includes('Xtream')||t.textContent.includes('M3U')){
+    const isXt=t.dataset.t==='xt'||t.textContent.includes('Xtream');
+    stype=isXt?'xt':'m3u';
+    document.querySelectorAll('.seg span, .seg button').forEach(b=>b.classList.toggle('on',b===t));
+    const gm=document.getElementById('gm'),gx=document.getElementById('gx');
+    if(gm)gm.classList.toggle('hide',isXt);
+    if(gx)gx.classList.toggle('hide',!isXt);
   }
-  else if(a==='add'){if(typeof addList==='function')addList()}
+  else if(a==='add'||t.textContent.includes('kaydet')){if(typeof addList==='function')addList()}
+  else if(a==='qr'||t.textContent.includes('QR')){if(typeof openQr==='function')openQr()}
   else if(a==='open'){if(typeof loadList==='function')loadList(S.lists[+t.dataset.i])}
   else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();if(typeof renderSetup==='function')renderSetup()}
-  else if(a==='homebtn'){if(typeof hasData==='function'&&hasData())go('home');else toast('Önce bir liste açın.')}
 },true);
