@@ -10,43 +10,42 @@
 
 <div id="splash" onclick="endSplash()">
   <div class="sp-logo">IMAX<span>PLAYER</span></div>
-  <small style="color:var(--mut);font-size:1.3rem">Premium Medya &amp; IPTV Deneyimi</small>
   <div class="sp-bar"><i></i></div>
 </div>
 
 <!-- Oynatıcı Ekranı -->
 <div id="play" class="hide">
   <video id="v" playsinline webkit-playsinline crossorigin="anonymous"></video>
-  <div id="radio-art" class="hide">
-    <div class="rad-disc">📻</div>
-    <b id="rad-title">Radyo Çalıyor</b>
-    <small id="rad-sub">Canlı İnternet Radyosu</small>
+  <div id="radio-art" class="hide" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;background:radial-gradient(circle,#1e2230 0%,#090a0d 80%);pointer-events:none">
+    <div style="width:11rem;height:11rem;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:4.4rem;box-shadow:0 0 3rem rgba(229,45,39,.5)">📻</div>
+    <b id="rad-title" style="font-size:2.2rem;text-align:center;padding:0 2rem">Radyo Çalıyor</b>
+    <small id="rad-sub" style="color:var(--mut);font-size:1.3rem">Canlı Radyo Yayını</small>
   </div>
   <div id="spin" class="hide"></div>
+  <div id="num" class="hide"></div>
 
   <div id="ctl" class="hide">
     <div id="ptop">
       <b id="ctt"></b>
-      <span class="xb" data-a="phide" title="Gizle">⌄</span>
-      <span class="xb xexit" data-a="pclose" title="Yayından Çık">✕</span>
+      <span class="xb f" tabindex="0" data-a="phide" title="Gizle">⌄</span>
+      <span class="xb xexit f" tabindex="0" data-a="pclose" title="Yayından Çık">✕</span>
     </div>
 
     <div id="touch-zap">
-      <span class="tz-btn" data-a="zprev">‹ Önceki</span>
-      <span class="tz-btn" data-a="znext">Sonraki ›</span>
+      <span class="tz-btn f" tabindex="0" data-a="zprev">‹ Önceki</span>
+      <span class="tz-btn f" tabindex="0" data-a="znext">Sonraki ›</span>
     </div>
 
     <div class="ipanel">
-      <img id="il" alt="" onerror="this.style.display='none'">
+      <img id="il" alt="">
       <div class="imain">
         <div class="itop-row">
           <span class="live-badge" id="ilive">CANLI</span>
           <span id="ich-name"></span>
         </div>
-        <small id="iepg-now" class="epg-line"></small>
-        <div id="vod-seek" class="hide" style="margin-top:.6rem">
-          <input type="range" id="seek-bar" min="0" max="100" value="0">
-          <div class="seek-times">
+        <div id="vod-seek" class="hide" style="margin-top:.8rem">
+          <input type="range" id="seek-bar" min="0" max="100" value="0" style="padding:0;height:.6rem;accent-color:var(--ac)">
+          <div style="display:flex;justify-content:space-between;font-size:1.1rem;color:var(--mut);margin-top:.3rem">
             <span id="tm-cur">00:00</span>
             <span id="tm-dur">00:00</span>
           </div>
@@ -54,159 +53,131 @@
       </div>
       <div class="iright">
         <div id="tech-badges">
-          <span class="tbadge" id="tb-res">HD</span>
-          <span class="tbadge" id="tb-fps">50fps</span>
-          <span class="tbadge" id="tb-spd">4.2 Mbps</span>
+          <span class="tbadge" id="tb-res">--</span>
+          <span class="tbadge" id="tb-fps">-- fps</span>
+          <span class="tbadge" id="tb-spd">0.0 Mbps</span>
         </div>
       </div>
     </div>
 
     <div class="ctls">
-      <span class="tl" data-a="zprev"><i>‹</i><b>Önceki</b><small>Kanal -1</small></span>
-      <span class="tl" data-a="znext"><i>›</i><b>Sonraki</b><small>Kanal +1</small></span>
-      <span class="tl" data-a="popt"><i>♪</i><b>Ses / Altyazı</b><small>Dil &amp; Parça</small></span>
-      <span class="tl" data-a="pepg"><i>▤</i><b>Rehber</b><small>EPG Akışı</small></span>
-      <span class="tl" data-a="plist"><i>☰</i><b>Liste</b><small>Kanallar</small></span>
-      <span class="tl" data-a="paspect"><i>◰</i><b>Oran</b><small id="tlas">Sığdır</small></span>
-      <span class="tl" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs">Ekle</small></span>
-      <span class="tl" data-a="pext"><i>↗</i><b>Harici</b><small>VLC / MX</small></span>
-      <span class="tl" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Menü</small></span>
+      <span class="tl f" tabindex="0" data-a="zprev"><i>‹</i><b>Önceki</b><small>Kanal -1</small></span>
+      <span class="tl f" tabindex="0" data-a="znext"><i>›</i><b>Sonraki</b><small>Kanal +1</small></span>
+      <span class="tl f" tabindex="0" data-a="popt"><i>♪</i><b>Ses / Altyazı</b><small>Dil &amp; Parça</small></span>
+      <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Liste</b><small>Gezin</small></span>
+      <span class="tl f" tabindex="0" data-a="paspect"><i>◰</i><b>Oran</b><small id="tlas">Sığdır</small></span>
+      <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs">Ekle</small></span>
+      <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici aç</b><small>VLC / MX</small></span>
+      <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Uygula</small></span>
     </div>
   </div>
 </div>
 
-<!-- Alt Gezinti Çubuğu -->
+<!-- Alt / Üst Gezinti Çubuğu -->
 <div id="top" class="hide">
-  <div class="pill">
-    <span class="tab on" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
-    <span class="tab" data-a="tab" data-t="live"><i>◉</i><span>Canlı</span></span>
-    <span class="tab" data-a="tab" data-t="sport"><i>⚽</i><span>Maçlar</span></span>
-    <span class="tab" data-a="tab" data-t="vod"><i>▶</i><span>Film</span></span>
-    <span class="tab" data-a="tab" data-t="series"><i>❖</i><span>Dizi</span></span>
-    <span class="tab" data-a="tab" data-t="radio"><i>📻</i><span>Radyo</span></span>
-    <span class="tab" data-a="tab" data-t="fav"><i>★</i><span>Favori</span></span>
+  <div class="pill" style="overflow-x:auto;justify-content:space-between;padding:0 .4rem">
+    <span class="tab f on" tabindex="0" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
+    <span class="tab f" tabindex="0" data-a="tab" data-t="live"><i>◉</i><span>Canlı</span></span>
+    <span class="tab f" tabindex="0" data-a="tab" data-t="sport"><i>⚽</i><span>Maçlar</span></span>
+    <span class="tab f" tabindex="0" data-a="tab" data-t="vod"><i>▶</i><span>Film</span></span>
+    <span class="tab f" tabindex="0" data-a="tab" data-t="series"><i>❖</i><span>Dizi</span></span>
+    <span class="tab f" tabindex="0" data-a="tab" data-t="radio"><i>📻</i><span>Radyo</span></span>
+    <span class="tab f" tabindex="0" data-a="tab" data-t="fav"><i>★</i><span>Favori</span></span>
   </div>
 </div>
 
-<!-- Ana Sayfa (Mert Stream TV Tarzı Zengin Hub) -->
+<!-- Ana Sayfa -->
 <div id="home" class="scr hide">
   <div id="mob-home">
     <div class="mh-head">
-      <div class="mh-user" data-a="lists">
+      <div class="mh-user f" tabindex="0" data-a="lists">
         <div id="mav">I</div>
         <div>
-          <small class="m">Hoş Geldiniz, Keyifli Seyirler</small>
-          <div class="mh-uname"><b id="muname">IMAX Listem</b><span>▼</span></div>
+          <small class="m">Hoş Geldiniz,</small>
+          <div class="mh-uname"><b id="muname">Listem</b><span>▼</span></div>
         </div>
       </div>
       <div class="mh-btns">
-        <div class="m-ibtn" data-a="search" title="Ara">🔍</div>
-        <div class="m-ibtn" data-a="cfgopen" title="Ayarlar">⚙</div>
+        <div class="m-ibtn f" tabindex="0" data-a="qr" title="QR ile Ekle">▦</div>
+        <div class="m-ibtn f" tabindex="0" data-a="search" title="Ara">🔍</div>
+        <div class="m-ibtn f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</div>
       </div>
     </div>
 
     <div class="mh-scroll">
-      <!-- Öne Çıkan Vitrin Kartı -->
-      <div id="mh-hero" class="mh-hero">
-        <div class="hero-bg" id="hero-bg"></div>
-        <div class="hero-grad">
-          <span class="hero-tag" id="hero-tag">ÖNE ÇIKAN</span>
-          <b id="hero-title">IMAX Premium</b>
-          <small id="hero-sub">Canlı TV, Filmler ve Diziler tek yerde</small>
-          <div class="hero-btns">
-            <button type="button" class="hbtn-play" data-a="heroplay">▶ Hemen İzle</button>
-            <button type="button" class="hbtn-sub" data-a="tab" data-t="live">Canlı TV</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hızlı Erişim Slotları -->
       <div id="mh-slots" class="mh-slots"></div>
-
-      <!-- Günün Maçları Hızlı Şeridi -->
-      <div class="mh-sec-row">
-        <div class="mh-sec"><i>⚽</i> Günün Maçları</div>
-        <span class="mh-more" data-a="tab" data-t="sport">Tümü ›</span>
-      </div>
-      <div id="mh-matches" class="mh-matches"></div>
-
-      <!-- Platformlar -->
       <div class="mh-sec"><i>▶</i> Platformlar</div>
       <div id="mh-plats" class="mh-plats"></div>
-
-      <!-- Son İzlenen Kanallar -->
       <div class="mh-sec"><i>◉</i> Son İzlenen Kanallar</div>
       <div id="mh-rec-live" class="mh-rec"></div>
-
-      <!-- Son İzlenen Filmler & Diziler -->
       <div class="mh-sec"><i>❖</i> Son İzlenen Filmler &amp; Diziler</div>
       <div id="mh-rec-vod" class="mh-rec"></div>
     </div>
   </div>
 </div>
 
-<!-- Liste / Afiş Izgara / Maçlar / Radyo Ekranı -->
+<!-- Liste / Maçlar / Radyo Ekranı -->
 <div id="ui" class="scr hide">
   <div class="ui-head">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <div>
-        <b id="bt">CANLI TV</b>
-        <small id="bs"></small>
-      </div>
-      <span class="back-pill" onclick="handleBack()">‹ Geri</span>
+    <div>
+      <b id="bt">CANLI TV</b>
+      <small id="bs"></small>
     </div>
-    <input id="q" placeholder="Kanal, maç, film, dizi veya radyo ara...">
+    <input id="q" class="f" tabindex="0" placeholder="Kanal, maç, film veya radyo ara...">
   </div>
   <div id="cats" class="cats"></div>
   <div id="list" class="list"></div>
 </div>
 
-<!-- Oynatma Listeleri -->
+<!-- Oynatma Listeleri (Sınırsız Ekleme + QR + Şifre Göster) -->
 <div id="setup" class="scr">
   <div class="setup-box">
     <h1>Oynatma Listeleri</h1>
-    <p class="sub">Kendi yayın listenizi ekleyin. Uygulama içerik sağlamaz, yalnızca oynatıcıdır.</p>
+    <p class="sub">İstediğiniz kadar liste ekleyebilir veya aynı Wi-Fi ağındaki telefondan QR ile gönderebilirsiniz.</p>
 
     <div class="seg">
-      <button type="button" id="btn-m3u" class="btn on" onclick="setSetupType('m3u')">M3U bağlantısı</button>
-      <button type="button" id="btn-xt" class="btn" onclick="setSetupType('xt')">Xtream giriş</button>
+      <button type="button" id="btn-m3u" class="btn f on" tabindex="0" onclick="setSetupType('m3u')">M3U bağlantısı</button>
+      <button type="button" id="btn-xt" class="btn f" tabindex="0" onclick="setSetupType('xt')">Xtream giriş</button>
     </div>
 
     <label>Liste adı</label>
-    <input id="fn" placeholder="Ev listesi">
+    <input id="fn" class="f" tabindex="0" placeholder="Ev listesi">
 
     <div id="gm">
       <label>M3U adresi</label>
-      <input id="fu" placeholder="http://sunucu:port/get.php?...">
+      <input id="fu" class="f" tabindex="0" placeholder="http://sunucu:port/get.php?...">
     </div>
 
     <div id="gx" style="display:none">
       <label>Sunucu</label>
-      <input id="fh" placeholder="http://sunucu:port">
+      <input id="fh" class="f" tabindex="0" placeholder="http://sunucu:port">
       <label>Kullanıcı adı</label>
-      <input id="fx" placeholder="kullanici">
+      <input id="fx" class="f" tabindex="0" placeholder="kullanici">
       <label>Şifre</label>
-      <input id="fp" type="password" placeholder="••••••">
+      <div style="position:relative;display:flex;align-items:center">
+        <input id="fp" class="f" tabindex="0" type="password" placeholder="••••••" style="padding-right:4.6rem">
+        <button type="button" class="f" tabindex="0" onclick="var p=document.getElementById('fp');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'" style="position:absolute;right:.6rem;background:transparent;border:none;font-size:1.8rem;padding:.6rem;cursor:pointer;color:#fff">👁</button>
+      </div>
     </div>
 
-    <div class="act-row">
-      <button type="button" class="btn primary" onclick="saveMyList()">Listeyi kaydet</button>
-      <button type="button" class="btn" onclick="if(hasData()||data.radio.length)go('home');else toast('Önce bir liste ekleyin.')">Ana Sayfaya Dön</button>
+    <div class="act-row" style="flex-wrap:wrap">
+      <button type="button" class="btn primary f" tabindex="0" onclick="saveMyList()">+ Yeni Liste Kaydet</button>
+      <button type="button" class="btn f" tabindex="0" onclick="openQr()">▦ Aynı Ağda QR ile Ekle</button>
+      <button type="button" class="btn f" tabindex="0" onclick="if(hasData()||data.radio.length)go('home');else toast('Önce bir liste ekleyin.')">Ana Sayfaya Dön</button>
     </div>
 
-    <h3 class="saved-title">Kayıtlı listeler</h3>
+    <h3 class="saved-title">Kayıtlı Listeleriniz (Sınırsız)</h3>
     <div id="saved-lists"></div>
   </div>
 </div>
 
-<!-- Zengin Ayarlar / Ses-Altyazı / EPG Modalı -->
+<!-- Modal / Overlay (QR, Ayarlar, Ses/Altyazı) -->
 <div id="ov" class="hide">
   <div class="ov-card">
     <div class="ov-head">
-      <b id="ov-title">Ayarlar</b>
-      <span class="xb" onclick="closeOv()">✕</span>
+      <b id="ov-title">Bilgi</b>
+      <span class="xb f" tabindex="0" onclick="closeOv()">✕</span>
     </div>
-    <div id="ov-tabs" class="ov-tabs hide"></div>
     <div id="ov-body"></div>
   </div>
 </div>
