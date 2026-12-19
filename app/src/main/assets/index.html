@@ -51,7 +51,8 @@
    </div>
   </div>
   <div class="ctls" id="p-ctls">
-   <span class="tl f" tabindex="0" data-a="pback"><i>←</i><b>Listeye Dön</b><small>Küçült / Çık</small></span>
+   <span class="btn f" tabindex="0" onclick="(function(){try{var isXt=document.getElementById('btn-xt').classList.contains('on');var name=(document.getElementById('fn').value||'').trim()||'Listem';var l={id:Date.now(),type:isXt?'xt':'m3u',name:name};if(!isXt){l.url=(document.getElementById('fu').value||'').trim();if(!l.url){alert('M3U adresi girin');return}}else{l.host=(document.getElementById('fh').value||'').trim();l.user=(document.getElementById('fx').value||'').trim();l.pass=(document.getElementById('fp').value||'').trim();if(!l.host||!l.user||!l.pass){alert('Tüm alanları doldurun');return}}if(typeof S!=='undefined'&&S.lists){S.lists.push(l);if(typeof save==='function')save();if(typeof renderSetup==='function')renderSetup();if(typeof loadList==='function')loadList(l)}else{alert('HATA: app.js dosyası çalışmıyor! Son satırlarda yazım hatası var.')}}catch(e){alert('Hata: '+e.message)}})()">Listeyi kaydet</span>
+
    <span class="tl f vod-ctl" tabindex="0" data-a="seekb"><i>⏪</i><b>-15 sn</b><small>Geri sar</small></span>
    <span class="tl f" tabindex="0" data-a="ppause"><i id="tlpi">❚❚</i><b id="tlpt">Duraklat</b><small>Oynat</small></span>
    <span class="tl f vod-ctl" tabindex="0" data-a="seekf"><i>⏩</i><b>+15 sn</b><small>İleri sar</small></span>
