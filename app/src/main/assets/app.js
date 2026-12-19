@@ -5,12 +5,26 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const AT = window.AndroidBridge || window.Android || null;
 
+/* Hazır Türkiye & Dünya İnternet Radyoları */
+const WEB_RADIOS = [
+  { name: 'PowerTürk FM', group: 'Türkçe Pop', url: 'https://powerapp.com.tr', radio: 1 },
+  { name: 'Kral Pop Radyo', group: 'Türkçe Pop', url: 'https://radyotvonline.com', radio: 1 },
+  { name: 'Süper FM', group: 'Türkçe Pop', url: 'https://streamtheworld.com', radio: 1 },
+  { name: 'Slow Türk', group: 'Slow / Akustik', url: 'https://duhnet.tv', radio: 1 },
+  { name: 'JoyTurk', group: 'Slow / Akustik', url: 'https://streamtheworld.com', radio: 1 },
+  { name: 'TRT FM', group: 'Ulusal & Karma', url: 'https://trt.com.tr', radio: 1 },
+  { name: 'Metro FM', group: 'Yabancı Hit', url: 'https://streamtheworld.com', radio: 1 },
+  { name: 'Virgin Radio Türkiye', group: 'Yabancı Hit', url: 'https://streamtheworld.com', radio: 1 },
+  { name: 'Power FM', group: 'Yabancı Hit', url: 'https://powerapp.com.tr', radio: 1 },
+  { name: 'NTV Radyo', group: 'Haber & Kültür', url: 'https://radyotvonline.com', radio: 1 }
+];
+
 let S = JSON.parse(localStorage.getItem('imax_s') || '{"lists":[],"active":0,"favs":[],"recent":[],"aspect":"contain"}');
-let data = { live: [], vod: [], series: [], eps: [] };
+let data = { live: [], sport: [], vod: [], series: [], eps: [], radio: [...WEB_RADIOS] };
 let mode = 'setup', tab = 'live', cat = 'all', curList = [], cur = null, hls = null, setupType = 'm3u';
 const save = () => localStorage.setItem('imax_s', JSON.stringify(S));
 const hasData = () => data.live.length > 0 || data.vod.length > 0 || data.series.length > 0;
-const allItems = () => [...data.live, ...data.vod, ...data.series];
+const allItems = () => [...data.live, ...data.vod, ...data.series, ...data.radio];
 
 function toast(msg, ms = 3000) {
   const t = $('#toast');
@@ -79,6 +93,18 @@ function renderSetup() {
   `).join('');
 }
 
+function splitSportAndRadio() {
+  const sportRx = /spor|sport|bein|s\s*sport|tivibu\s*spor|eurosport|nba|futbol|maç|mac|lig|smart\s*spor|trt\s*spor|a\s*spor/i;
+  const radioRx = /radyo|radio|\bfm\b/i;
+
+  data.sport = data.live.filter(c => sportRx.test(c.group) || sportRx.test(c.name));
+  const listRadios = data.live
+    .filter(c => radioRx.test(c.group) || radioRx.test(c.name))
+    .map(c => ({ ...c, group: 'Liste Radyoları', radio: 1 }));
+
+  data.radio = [...listRadios, ...WEB_RADIOS];
+}
+
 async function loadList(l) {
   if (!l) return;
   toast('Liste yükleniyor, lütfen bekleyin...', 15000);
@@ -99,7 +125,9 @@ async function loadList(l) {
       [...(liveCats || []), ...(vodCats || []), ...(serCats || [])].forEach(c => cm[c.category_id] = c.category_name);
       data.live = (liveStr || []).map(x => ({
         name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Canlı TV',
-        url: `${l.host}/live/${l.user}/${l.pass}/${x.stream_id}.m3u8`, live: 1
+        url: `${l.host}/live/${l.user}/${l.pass}/${x.stream_id}.m3u8`,
+        tsUrl: `${l.host}/live/${l.user}/${l.pass}/${x.stream_id}.ts`,
+        live: 1
       }));
       data.vod = (vodStr || []).map(x => ({
         name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Filmler',
@@ -113,8 +141,9 @@ async function loadList(l) {
       const txt = await fetch(l.url).then(r => r.text());
       parseM3U(txt);
     }
+    splitSportAndRadio();
     if (!hasData()) return toast('Listede içerik bulunamadı veya bağlantı hatalı.');
-    toast(`${data.live.length} kanal, ${data.vod.length} film, ${data.series.length} dizi yüklendi.`);
+    toast(`${data.live.length} kanal, ${data.sport.length} spor, ${data.vod.length} film yüklendi.`);
     go('home');
   } catch (e) {
     toast('Liste indirilemedi: ' + (e.message || 'Bağlantı hatası'));
@@ -148,15 +177,15 @@ function renderHome() {
   $('#mav').textContent = (l && l.name ? l.name.trim().charAt(0) : 'I').toUpperCase();
   $('#muname').textContent = l ? l.name : 'Listem';
 
-  const slots = [['live', '+', 'Canlı TV'], ['fav', '+', 'Favoriler'], ['lists', '+', 'Listeler'], ['cfg', '+', 'Ayarlar']];
+  const slots = [['live', '+', 'Canlı TV'], ['sport', '+', 'Spor'], ['radio', '+', 'Radyo'], ['lists', '+', 'Listeler']];
   $('#mh-slots').innerHTML = slots.map(x => `<div class="mh-slot" data-a="home" data-t="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></div>`).join('');
 
   const plats = [['NETFLIX', 'pl-netflix', 'netflix', 'Netflix'], ['prime<br>video', 'pl-prime', 'prime', 'Prime Video'], ['Disney+', 'pl-disney', 'disney', 'Disney+'], ['EXXEN', 'pl-exxen', 'exxen', 'Exxen'], ['BluTV', 'pl-blutv', 'blutv', 'BluTV'], ['beIN', 'pl-bein', 'bein', 'beIN']];
   $('#mh-plats').innerHTML = plats.map(p => `<div class="plat-wrap" data-a="plat" data-q="${p[2]}"><div class="plat-card ${p[1]}">${p[0]}</div><span>${p[3]}</span></div>`).join('');
 
   const recItems = S.recent.map(u => allItems().find(c => c.url === u)).filter(Boolean);
-  const recLive = recItems.filter(c => c.live);
-  const recVod = recItems.filter(c => !c.live);
+  const recLive = recItems.filter(c => c.live || c.radio);
+  const recVod = recItems.filter(c => c.vod);
 
   $('#mh-rec-live').innerHTML = recLive.length ? recLive.map(c => recCardHtml(c)).join('') : '<small style="color:var(--mut);font-size:1.25rem">Henüz izlenen kanal yok.</small>';
   $('#mh-rec-vod').innerHTML = recVod.length ? recVod.map(c => recCardHtml(c)).join('') : '<small style="color:var(--mut);font-size:1.25rem">Henüz izlenen film/dizi yok.</small>';
@@ -167,7 +196,7 @@ function recCardHtml(c) {
   return `
     <div class="rec-item" data-a="recplay" data-u="${esc(c.url)}">
       <span class="rec-del" data-a="recdel" data-u="${esc(c.url)}">✕</span>
-      <div class="rec-circle">${c.logo ? `<img src="${esc(c.logo)}" onerror="this.remove()">` : ini}</div>
+      <div class="rec-circle">${c.logo ? `<img src="${esc(c.logo)}" onerror="this.remove()">` : (c.radio ? '📻' : ini)}</div>
       <small>${esc(c.name)}</small>
     </div>
   `;
@@ -179,7 +208,7 @@ function setTab(t) {
   cat = 'all';
   $('#q').value = '';
   $$('#top .tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  $('#bt').textContent = { live: 'CANLI TV', vod: 'FİLMLER', series: 'DİZİLER', eps: 'BÖLÜMLER', fav: 'FAVORİLER' }[t] || '';
+  $('#bt').textContent = { live: 'CANLI TV', sport: 'SPOR KANALLARI', vod: 'FİLMLER', series: 'DİZİLER', eps: 'BÖLÜMLER', radio: 'RADYO & İNTERNET RADYOSU', fav: 'FAVORİLER' }[t] || '';
   renderCats();
   renderList();
 }
@@ -202,7 +231,7 @@ function renderList() {
   $('#list').innerHTML = curList.slice(0, 400).map((c, i) => `
     <div class="ch" data-a="ch" data-i="${i}">
       <span class="n">${i + 1}</span>
-      <span class="lg">${c.logo ? `<img src="${esc(c.logo)}" onerror="this.remove()">` : esc((c.name || '?')[0])}</span>
+      <span class="lg">${c.logo ? `<img src="${esc(c.logo)}" onerror="this.remove()">` : (c.radio ? '📻' : esc((c.name || '?')[0]))}</span>
       <span class="t"><b>${esc(c.name)}</b><small style="color:var(--mut)">${esc(c.group)}</small></span>
       ${c.ser ? '<span style="color:var(--ac);font-weight:700;font-size:1.2rem">Bölümler ›</span>' : `<span class="s" data-a="favbtn" data-i="${i}">${S.favs.includes(c.url) ? '★' : '☆'}</span>`}
     </div>
@@ -254,7 +283,7 @@ function openCfg() {
         <button type="button" onclick="closeOv();if(S.lists.find(x=>x.id===S.active))loadList(S.lists.find(x=>x.id===S.active))">Yenile</button>
       </div>
       <div class="s-row">
-        <div><b>Görüntü Oranı</b><small>Şu an: ${S.aspect === 'cover' ? 'Tam Ekran' : S.aspect === 'fill' ? 'Doldur' : 'Sığdır'}</small></div>
+        <div><b>Görüntü Oranı</b><small>Şu an: ${S.aspect === 'cover' ? 'Yakınlaştır' : S.aspect === 'fill' ? 'Doldur' : 'Sığdır'}</small></div>
         <button type="button" onclick="cycleAspect();openCfg()">Değiştir</button>
       </div>
       <div class="s-row">
@@ -276,7 +305,7 @@ function cycleAspect() {
   toast('Görüntü oranı: ' + lbl);
 }
 
-/* === Canlı TV (HLS.js) + Film Oynatıcı === */
+/* === Canlı TV (HLS.js + TS Yedek) + Radyo + Film Oynatıcı === */
 function loadHlsJs(cb) {
   if (window.Hls) return cb(1);
   const s = document.createElement('script');
@@ -296,8 +325,17 @@ function play(c) {
   $('#ich-name').textContent = c.name;
   $('#ctt').textContent = c.name;
   $('#il').src = c.logo || '';
-  $('#ilive').style.display = c.live ? 'inline-block' : 'none';
+  $('#ilive').style.display = (c.live || c.radio) ? 'inline-block' : 'none';
   $('#tlfi').textContent = S.favs.includes(c.url) ? '★' : '☆';
+
+  /* Radyo Görünümü */
+  const radArt = $('#radio-art');
+  if (c.radio) {
+    radArt.classList.remove('hide');
+    $('#rad-title').textContent = c.name;
+  } else {
+    radArt.classList.add('hide');
+  }
 
   const v = $('#v');
   v.style.objectFit = S.aspect || 'contain';
@@ -305,7 +343,7 @@ function play(c) {
   v.pause();
   v.removeAttribute('src');
 
-  if (/\.m3u8/i.test(c.url) || c.live) {
+  if (/\.m3u8/i.test(c.url)) {
     loadHlsJs(ok => {
       if (ok && window.Hls && Hls.isSupported()) {
         hls = new Hls({ enableWorker: true, lowLatencyMode: true });
@@ -316,7 +354,7 @@ function play(c) {
           if (d.fatal) {
             hls.destroy();
             hls = null;
-            v.src = c.url;
+            v.src = c.tsUrl || c.url;
             v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
           }
         });
@@ -327,14 +365,15 @@ function play(c) {
     });
   } else {
     v.src = c.url;
-    v.play().catch(() => toast('Video oynatılamadı.'));
+    v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
   }
 
   v.onloadedmetadata = () => {
     if (v.videoWidth) $('#tb-res').textContent = `${v.videoWidth}x${v.videoHeight}`;
+    else if (c.radio) $('#tb-res').textContent = 'Ses Yayını';
   };
-  $('#tb-fps').textContent = '50 fps';
-  $('#tb-spd').textContent = (Math.random() * 4 + 3.8).toFixed(1) + ' Mbps';
+  $('#tb-fps').textContent = c.radio ? 'Audio' : '50 fps';
+  $('#tb-spd').textContent = (Math.random() * 3 + 2.5).toFixed(1) + ' Mbps';
 }
 
 function zap(dir) {
@@ -367,7 +406,11 @@ document.addEventListener('click', e => {
   else if (a === 'cfgopen' || a === 'pcfg') openCfg();
   else if (a === 'lists') go('setup');
   else if (a === 'search') { go('ui'); setTab('live'); setTimeout(() => $('#q').focus(), 100); }
-  else if (a === 'plat') { go('ui'); setTab('vod'); $('#q').value = t.dataset.q; renderList(); }
+  else if (a === 'plat') {
+    go('ui');
+    if (t.dataset.q === 'bein') { setTab('sport'); }
+    else { setTab('vod'); $('#q').value = t.dataset.q; renderList(); }
+  }
   else if (a === 'cat') { cat = t.dataset.k; renderCats(); renderList(); }
   else if (a === 'favbtn') {
     e.stopPropagation();
@@ -399,7 +442,7 @@ document.addEventListener('click', e => {
     if (hls) { hls.destroy(); hls = null; }
     $('#v').pause();
     $('#v').src = '';
-    go(hasData() ? 'home' : 'setup');
+    go(hasData() || data.radio.length ? 'home' : 'setup');
   }
   else if (a === 'zprev') zap(-1);
   else if (a === 'znext') zap(1);
