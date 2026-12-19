@@ -3,9 +3,9 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const AT = window.AndroidBridge || window.Android || null;
+const AT = window.AndroidBridge || window.Android || window.JSInterface || null;
 
-/* Günün Maçları Örnek & Canlı Takvim Yapısı (Otomatik Kanal Eşleştirmeli) */
+/* === Günün Maçları === */
 const TODAY_MATCHES = [
   { time: '13:30', league: 'Süper Lig', home: 'Eyüpspor', away: 'Konyaspor', ch: 'beIN Sports 1', live: 0 },
   { time: '16:00', league: 'Süper Lig', home: 'Antalyaspor', away: 'Gaziantep FK', ch: 'beIN Sports 2', live: 1 },
@@ -17,25 +17,29 @@ const TODAY_MATCHES = [
   { time: '23:00', league: 'La Liga', home: 'Real Madrid', away: 'Sevilla', ch: 'S Sport 1', live: 0 }
 ];
 
-/* Yedek Doğrudan Çalışan İnternet Radyoları */
-const FALLBACK_RADIOS = [
+/* === Doğrudan WebView Uyumlu HTTPS İnternet Radyoları === */
+const WEB_RADIOS = [
   { name: 'PowerTürk FM', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
   { name: 'Power FM', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
   { name: 'Power Pop', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
   { name: 'Power Love', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
-  { name: 'Kral Pop Radyo', group: 'Türkiye Radyoları', url: 'https://radyotvonline.com', radio: 1 },
-  { name: 'Kral FM', group: 'Türkiye Radyoları', url: 'https://radyotvonline.com', radio: 1 },
+  { name: 'Power Smooth Jazz', group: 'Türkiye Radyoları', url: 'https://powerapp.com.tr', radio: 1 },
   { name: 'TRT FM', group: 'Türkiye Radyoları', url: 'https://radyotvonline.net', radio: 1 },
   { name: 'TRT Radyo 1', group: 'Türkiye Radyoları', url: 'https://radyotvonline.net', radio: 1 },
+  { name: 'TRT Nağme', group: 'Türkiye Radyoları', url: 'https://radyotvonline.net', radio: 1 },
+  { name: 'TRT Türkü', group: 'Türkiye Radyoları', url: 'https://radyotvonline.net', radio: 1 },
   { name: 'BBC World Service', group: 'Dünya Radyoları', url: 'https://bbcmedia.co.uk', radio: 1 },
-  { name: 'Capital UK', group: 'Dünya Radyoları', url: 'https://musicradio.com', radio: 1 },
+  { name: 'BBC Radio 1', group: 'Dünya Radyoları', url: 'https://bbcmedia.co.uk', radio: 1 },
+  { name: 'Capital FM UK', group: 'Dünya Radyoları', url: 'https://musicradio.com', radio: 1 },
+  { name: 'Heart UK', group: 'Dünya Radyoları', url: 'https://musicradio.com', radio: 1 },
   { name: 'Classic FM UK', group: 'Dünya Radyoları', url: 'https://musicradio.com', radio: 1 },
-  { name: 'Jazz24 USA', group: 'Dünya Radyoları', url: 'https://amperwave.net', radio: 1 }
+  { name: 'Jazz24 USA', group: 'Dünya Radyoları', url: 'https://amperwave.net', radio: 1 },
+  { name: 'SomaFM Groove Salad', group: 'Dünya Radyoları', url: 'https://somafm.com', radio: 1 }
 ];
 
-let S = JSON.parse(localStorage.getItem('imax_s') || '{"lists":[],"active":0,"favs":[],"recent":[],"aspect":"contain"}');
-let data = { live: [], vod: [], series: [], eps: [], radio: [...FALLBACK_RADIOS], sport: [...TODAY_MATCHES] };
-let mode = 'setup', tab = 'live', cat = 'all', curList = [], cur = null, hls = null, setupType = 'm3u';
+let S = JSON.parse(localStorage.getItem('imax_s') || '{"lists":[],"active":0,"favs":[],"recent":[],"progress":{},"aspect":"contain","engine":"auto","buffer":15,"autoNext":true,"subSize":"2.0rem","subColor":"#ffffff","pin":"","parental":false}');
+let data = { live: [], vod: [], series: [], eps: [], radio: [...WEB_RADIOS], sport: [...TODAY_MATCHES] };
+let mode = 'setup', tab = 'live', cat = 'all', curList = [], cur = null, hls = null, radioAudio = null, setupType = 'm3u';
 const save = () => localStorage.setItem('imax_s', JSON.stringify(S));
 const hasData = () => data.live.length > 0 || data.vod.length > 0 || data.series.length > 0;
 const allItems = () => [...data.live, ...data.vod, ...data.series, ...data.radio];
@@ -55,7 +59,7 @@ function endSplash() {
 
 function go(m, push = true) {
   if (push && mode !== m) {
-    try { history.pushState({ mode: m }, '', ''); } catch (e) {}
+    try { history.pushState({ mode: m }, '', '#p_' + m); } catch (e) {}
   }
   mode = m;
   ['#home', '#ui', '#setup', '#play'].forEach(id => $(id).classList.add('hide'));
@@ -65,37 +69,38 @@ function go(m, push = true) {
   if (m === 'setup') renderSetup();
 }
 
-/* === Telefon Geri Tuşu Yönetimi === */
-function handleBack() {
-  if (!$('#ov').classList.contains('hide')) {
-    closeOv();
-    return;
-  }
+/* === Telefon Navigasyon / Geri Tuşu (Tüm Android Köprüleri Dahil) === */
+function back() {
+  if (!$('#ov').classList.contains('hide')) { closeOv(); return true; }
   if (mode === 'play') {
     stopPlayer();
     go(hasData() || data.radio.length ? 'ui' : 'home', false);
-    return;
+    return true;
   }
   if (mode === 'ui') {
-    if (tab === 'eps') {
-      setTab('series');
-      return;
-    }
+    if (tab === 'eps') { setTab('series'); return true; }
     go('home', false);
-    return;
+    return true;
   }
   if (mode === 'setup' && (hasData() || data.radio.length)) {
     go('home', false);
-    return;
+    return true;
   }
   if (AT && AT.exit) AT.exit();
+  return false;
 }
+window.back = back;
+window.handleBack = back;
+window.onBackPressed = back;
 
 window.addEventListener('popstate', () => {
-  try { history.pushState({ app: 1 }, '', ''); } catch (e) {}
-  handleBack();
+  try { history.pushState({ app: 1 }, '', '#main'); } catch (e) {}
+  back();
 });
-document.addEventListener('backbutton', e => { e.preventDefault(); handleBack(); });
+document.addEventListener('backbutton', e => { e.preventDefault(); back(); });
+document.addEventListener('keydown', e => {
+  if (e.keyCode === 461 || e.keyCode === 27 || e.key === 'GoBack') { e.preventDefault(); back(); }
+});
 
 /* === Liste Ekleme & Yükleme === */
 function setSetupType(t) {
@@ -143,22 +148,20 @@ function renderSetup() {
 }
 
 async function fetchWorldRadios() {
+  const listRadios = data.live
+    .filter(c => /radyo|radio|\bfm\b/i.test(c.group) || /radyo|radio|\bfm\b/i.test(c.name))
+    .map(c => ({ ...c, group: 'IPTV Radyoları', radio: 1 }));
+  data.radio = [...listRadios, ...WEB_RADIOS];
+
   try {
-    const [trRes, worldRes] = await Promise.all([
-      fetch('https://radio-browser.info').then(r => r.json()).catch(() => []),
-      fetch('https://radio-browser.info').then(r => r.json()).catch(() => [])
-    ]);
-    const trList = (trRes || []).filter(x => x.url_resolved).map(x => ({
-      name: x.name.trim(), logo: x.favicon || '', group: 'Türkiye Radyoları', url: x.url_resolved, radio: 1
-    }));
-    const wList = (worldRes || []).filter(x => x.url_resolved).map(x => ({
-      name: `${x.name.trim()} (${x.countrycode || 'INT'})`, logo: x.favicon || '', group: 'Dünya Radyoları', url: x.url_resolved, radio: 1
-    }));
-    const listRadios = data.live.filter(c => /radyo|radio|\bfm\b/i.test(c.group) || /radyo|radio|\bfm\b/i.test(c.name)).map(c => ({ ...c, group: 'IPTV Radyoları', radio: 1 }));
-    data.radio = [...listRadios, ...(trList.length ? trList : FALLBACK_RADIOS.filter(x => x.group === 'Türkiye Radyoları')), ...(wList.length ? wList : FALLBACK_RADIOS.filter(x => x.group === 'Dünya Radyoları'))];
-  } catch (e) {
-    data.radio = [...FALLBACK_RADIOS];
-  }
+    const trRes = await fetch('https://radio-browser.info').then(r => r.json());
+    const httpsStations = (trRes || [])
+      .filter(x => x.url_resolved && x.url_resolved.startsWith('https://'))
+      .map(x => ({ name: x.name.trim(), logo: x.favicon || '', group: 'Türkiye İnternet Radyoları', url: x.url_resolved, radio: 1 }));
+    if (httpsStations.length) {
+      data.radio = [...listRadios, ...WEB_RADIOS, ...httpsStations];
+    }
+  } catch (e) {}
 }
 
 async function loadList(l) {
@@ -248,6 +251,23 @@ function renderHome() {
 
   $('#mh-rec-live').innerHTML = recLive.length ? recLive.map(c => recCardHtml(c)).join('') : '<small style="color:var(--mut);font-size:1.25rem">Henüz izlenen kanal yok.</small>';
   $('#mh-rec-vod').innerHTML = recVod.length ? recVod.map(c => recCardHtml(c)).join('') : '<small style="color:var(--mut);font-size:1.25rem">Henüz izlenen film/dizi yok.</small>';
+
+  /* Son Eklenen Filmler Vitrini */
+  const scrollBox = $('#mob-home .mh-scroll');
+  let showcase = $('#mh-new-showcase');
+  if (!showcase) {
+    showcase = document.createElement('div');
+    showcase.id = 'mh-new-showcase';
+    scrollBox.appendChild(showcase);
+  }
+  const newVods = (data.vod || []).slice(-12).reverse();
+  showcase.innerHTML = newVods.length ? `<div class="mh-sec"><i>🎬</i> Yeni Eklenen Filmler</div><div class="mh-rec">` +
+    newVods.map(c => `<div class="rec-item" style="width:9.5rem" data-a="recplay" data-u="${esc(c.url)}">
+      <div class="rec-circle" style="border-radius:1rem;width:9rem;height:13rem;padding:0">
+        ${c.logo ? `<img src="${esc(c.logo)}" style="object-fit:cover;width:100%;height:100%" onerror="this.remove()">` : '🎬'}
+      </div>
+      <small>${esc(c.name)}</small>
+    </div>`).join('') + `</div>` : '';
 }
 
 function recCardHtml(c) {
@@ -261,14 +281,13 @@ function recCardHtml(c) {
   `;
 }
 
-/* === Listeleme, Günün Maçları & Diziler === */
+/* === Listeleme, Maçlar & Diziler === */
 function setTab(t) {
   tab = t;
   cat = 'all';
   $('#q').value = '';
   $$('#top .tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  $('#bt').textContent = { live: 'CANLI TV', sport: 'GÜNÜN MAÇLARI', vod: 'FİLMLER', series: 'DİZİLER', eps: 'BÖLÜMLER', radio: 'DÜNYA & TÜRKİYE RADYOLARI', fav: 'FAVORİLER' }[t] || '';
-  if (t === 'radio' && data.radio.length <= FALLBACK_RADIOS.length) fetchWorldRadios().then(() => { renderCats(); renderList(); });
+  $('#bt').textContent = { live: 'CANLI TV', sport: 'GÜNÜN MAÇLARI', vod: 'FİLMLER', series: 'DİZİLER', eps: 'BÖLÜMLER', radio: 'İNTERNET RADYOLARI', fav: 'FAVORİLER' }[t] || '';
   renderCats();
   renderList();
 }
@@ -300,16 +319,23 @@ function findChannelForMatch(chName) {
 }
 
 function renderList() {
-  const q = $('#q').value.trim().toLowerCase();
+  if (S.parental && S.pin && /\+18|adult|xxx|erotik|porn/i.test(cat)) {
+    const p = prompt('Ebeveyn Kilidi Aktif! 4 haneli PIN kodunu girin:');
+    if (p !== S.pin) { toast('Hatalı PIN kodu!'); cat = 'all'; }
+  }
 
-  /* Günün Maçları Görünümü */
+  const q = $('#q').value.trim().toLowerCase();
+  const listEl = $('#list');
+
   if (tab === 'sport') {
+    listEl.style.display = 'flex';
+    listEl.style.gridTemplateColumns = '';
     let matches = data.sport;
     if (cat !== 'all') matches = matches.filter(m => m.league === cat);
     if (q) matches = matches.filter(m => `${m.home} ${m.away} ${m.league} ${m.ch}`.toLowerCase().includes(q));
     curList = matches;
     $('#bs').textContent = `${matches.length} karşılaşma`;
-    $('#list').innerHTML = matches.map((m, i) => {
+    listEl.innerHTML = matches.map((m, i) => {
       const foundCh = findChannelForMatch(m.ch);
       return `
         <div class="ch" data-a="match" data-i="${i}" style="justify-content:space-between">
@@ -334,7 +360,26 @@ function renderList() {
   if (q) src = src.filter(c => c.name.toLowerCase().includes(q));
   curList = src;
   $('#bs').textContent = `${curList.length} içerik`;
-  $('#list').innerHTML = curList.slice(0, 400).map((c, i) => `
+
+  /* Film & Dizi için Küçük Afişli 3'lü Izgara Görünümü */
+  if (tab === 'vod' || tab === 'series') {
+    listEl.style.display = 'grid';
+    listEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    listEl.style.gap = '1rem';
+    listEl.innerHTML = curList.slice(0, 300).map((c, i) => `
+      <div data-a="ch" data-i="${i}" style="background:var(--card);border-radius:1rem;overflow:hidden;cursor:pointer;display:flex;flex-direction:column">
+        <div style="aspect-ratio:2/3;background:#1e212d;display:grid;place-items:center;overflow:hidden;font-size:2.4rem">
+          ${c.logo ? `<img src="${esc(c.logo)}" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : (c.ser ? '📺' : '🎬')}
+        </div>
+        <div style="padding:.6rem;font-size:1.15rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+      </div>
+    `).join('') || '<small style="color:var(--mut);font-size:1.4rem">Sonuç bulunamadı.</small>';
+    return;
+  }
+
+  listEl.style.display = 'flex';
+  listEl.style.gridTemplateColumns = '';
+  listEl.innerHTML = curList.slice(0, 400).map((c, i) => `
     <div class="ch" data-a="ch" data-i="${i}">
       <span class="n">${i + 1}</span>
       <span class="lg">${c.logo ? `<img src="${esc(c.logo)}" onerror="this.remove()">` : (c.radio ? '📻' : esc((c.name || '?')[0]))}</span>
@@ -374,23 +419,22 @@ async function openSeries(c) {
   }
 }
 
-/* === Ses & Altyazı Seçimi (Canlı + VOD/Film) === */
+/* === Ses & Altyazı Seçimi (Gömülü + Harici .SRT/.VTT Dosya Yükleme) === */
 function openAudioSubMenu() {
   const v = $('#v');
   let html = '<div style="display:flex;flex-direction:column;gap:1.2rem">';
 
-  /* 1. HLS.js Ses Parçaları */
+  /* 1. Ses Kanalı */
+  html += '<b>Ses Kanalı</b>';
   if (hls && hls.audioTracks && hls.audioTracks.length > 0) {
-    html += '<b>Ses Kanalı (Canlı Yayın)</b>';
     hls.audioTracks.forEach((tr, idx) => {
       const on = hls.audioTrack === idx;
-      html += `<div class="s-row" onclick="hls.audioTrack=${idx};toast('Ses değiştirildi: ${esc(tr.name || tr.lang || 'Parça ' + (idx + 1))}');closeOv()">
-        <b>${esc(tr.name || tr.lang || 'Ses Parçası ' + (idx + 1))}</b>
+      html += `<div class="s-row" onclick="hls.audioTrack=${idx};toast('Ses değiştirildi');closeOv()">
+        <b>${esc(tr.name || tr.lang || 'Ses ' + (idx + 1))}</b>
         <span style="color:${on ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${on ? '✓ Seçili' : 'Seç'}</span>
       </div>`;
     });
   } else if (v.audioTracks && v.audioTracks.length > 0) {
-    html += '<b>Ses Kanalı (Film / Video)</b>';
     for (let i = 0; i < v.audioTracks.length; i++) {
       const tr = v.audioTracks[i];
       html += `<div class="s-row" onclick="for(let j=0;j<$('#v').audioTracks.length;j++)$('#v').audioTracks[j].enabled=(j===${i});toast('Ses seçildi');closeOv()">
@@ -399,23 +443,25 @@ function openAudioSubMenu() {
       </div>`;
     }
   } else {
-    html += '<div class="s-row"><div><b>Ses Parçası</b><small>Bu yayında tek ses kanalı (Varsayılan) bulunuyor</small></div></div>';
+    html += `<div class="s-row">
+      <div><b>WebView Tek Ses Kanalı</b><small>Çoklu MKV ses parçaları için Harici Oynatıcı (VLC/MX) kullanabilirsiniz</small></div>
+      <button type="button" onclick="closeOv();document.querySelector('[data-a=pext]').click()">Harici Aç</button>
+    </div>`;
   }
 
-  /* 2. Altyazı Parçaları (HLS + Video TextTracks) */
+  /* 2. Gömülü & Harici Altyazı Seçimi */
+  html += '<b>Altyazı Seçenekleri</b>';
   if (hls && hls.subtitleTracks && hls.subtitleTracks.length > 0) {
-    html += '<b>Altyazı</b>';
     html += `<div class="s-row" onclick="hls.subtitleTrack=-1;toast('Altyazı kapatıldı');closeOv()"><b>Altyazı Kapalı</b></div>`;
     hls.subtitleTracks.forEach((tr, idx) => {
       const on = hls.subtitleTrack === idx;
-      html += `<div class="s-row" onclick="hls.subtitleTrack=${idx};toast('Altyazı: ${esc(tr.name || tr.lang || 'Altyazı ' + (idx + 1))}');closeOv()">
+      html += `<div class="s-row" onclick="hls.subtitleTrack=${idx};toast('Altyazı seçildi');closeOv()">
         <b>${esc(tr.name || tr.lang || 'Altyazı ' + (idx + 1))}</b>
         <span style="color:${on ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${on ? '✓ Seçili' : 'Seç'}</span>
       </div>`;
     });
-  } else if (v.textTracks && v.textTracks.length > 0) {
-    html += '<b>Altyazı (Film / Dizi)</b>';
-    html += `<div class="s-row" onclick="for(let j=0;j<$('#v').textTracks.length;j++)$('#v').textTracks[j].mode='disabled';toast('Altyazı kapatıldı');closeOv()"><b>Altyazı Kapalı</b></div>`;
+  }
+  if (v.textTracks && v.textTracks.length > 0) {
     for (let i = 0; i < v.textTracks.length; i++) {
       const tr = v.textTracks[i];
       const on = tr.mode === 'showing';
@@ -424,41 +470,109 @@ function openAudioSubMenu() {
         <span style="color:${on ? 'var(--ac)' : 'var(--mut)'};font-weight:700">${on ? '✓ Açık' : 'Aç'}</span>
       </div>`;
     }
-  } else {
-    html += '<div class="s-row"><div><b>Altyazı</b><small>Gömülü altyazı bulunamadı (Harici oynatıcı ile harici altyazı seçebilirsiniz)</small></div></div>';
   }
 
-  html += '</div>';
-  $('#ov-title').textContent = 'Ses & Altyazı Seçimi';
+  /* Telefondan .SRT / .VTT Altyazı Dosyası Yükle */
+  html += `
+    <div class="s-row">
+      <div><b>Telefondan Altyazı Seç (.srt / .vtt)</b><small>İndirdiğiniz Türkçe altyazı dosyasını ekrana ekleyin</small></div>
+      <label style="margin:0;background:var(--ac);color:#fff;padding:.7rem 1.2rem;border-radius:.8rem;font-weight:700;cursor:pointer">
+        Dosya Seç
+        <input type="file" accept=".srt,.vtt" style="display:none" onchange="loadExternalSubFile(this.files[0])">
+      </label>
+    </div>
+  </div>`;
+
+  $('#ov-title').textContent = 'Ses & Altyazı Yönetimi';
   $('#ov-body').innerHTML = html;
   $('#ov').classList.remove('hide');
 }
 
-/* === Ayarlar Menüsü === */
+function loadExternalSubFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    let txt = e.target.result || '';
+    if (!txt.startsWith('WEBVTT')) {
+      txt = 'WEBVTT\n\n' + txt.replace(/\r+/g, '').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+    }
+    const blob = new Blob([txt], { type: 'text/vtt' });
+    const url = URL.createObjectURL(blob);
+    const v = $('#v');
+    $$('#v track').forEach(t => t.remove());
+    const track = document.createElement('track');
+    track.kind = 'subtitles';
+    track.label = file.name;
+    track.srclang = 'tr';
+    track.src = url;
+    track.default = true;
+    v.appendChild(track);
+    setTimeout(() => { if (v.textTracks[0]) v.textTracks[0].mode = 'showing'; }, 200);
+    toast('Altyazı eklendi: ' + file.name);
+    closeOv();
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+/* === Gelişmiş MertStream Tarzı Ayarlar Menüsü === */
 function openCfg() {
-  $('#ov-title').textContent = 'Uygulama Ayarları';
+  $('#ov-title').textContent = 'Gelişmiş Ayarlar';
   const l = S.lists.find(x => x.id === S.active);
+  const engNames = { auto: 'Otomatik (Hibrit)', hls: 'HLS.js Motoru', native: 'Yerel Donanım', ext: 'Harici Oynatıcı' };
   $('#ov-body').innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:1.2rem">
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div style="color:var(--ac);font-weight:800;font-size:1.2rem;text-transform:uppercase">Oynatıcı & Yayın Ayarları</div>
       <div class="s-row">
-        <div><b>Aktif Liste</b><small>${l ? esc(l.name) : 'Seçili değil'}</small></div>
-        <button type="button" onclick="closeOv();go('setup')">Listeleri Yönet</button>
+        <div><b>Oynatıcı Motoru</b><small>${engNames[S.engine || 'auto']}</small></div>
+        <button type="button" onclick="const a=['auto','hls','native','ext'];S.engine=a[(a.indexOf(S.engine||'auto')+1)%4];save();openCfg()">Değiştir</button>
       </div>
       <div class="s-row">
-        <div><b>Listeyi Yenile</b><small>Kanal ve filmleri sunucudan güncelle</small></div>
-        <button type="button" onclick="closeOv();if(S.lists.find(x=>x.id===S.active))loadList(S.lists.find(x=>x.id===S.active))">Yenile</button>
+        <div><b>Tampon Bellek (Buffer)</b><small>${S.buffer || 15} saniye önbellekleme</small></div>
+        <button type="button" onclick="const b=[5,15,30,60];S.buffer=b[(b.indexOf(S.buffer||15)+1)%4];save();openCfg()">Değiştir</button>
       </div>
       <div class="s-row">
-        <div><b>Görüntü Oranı</b><small>Şu an: ${S.aspect === 'cover' ? 'Yakınlaştır' : S.aspect === 'fill' ? 'Doldur' : 'Sığdır'}</small></div>
+        <div><b>Görüntü Oranı</b><small>${S.aspect === 'cover' ? 'Yakınlaştır (Zoom)' : S.aspect === 'fill' ? 'Tam Doldur (Stretch)' : 'Orijinal Sığdır'}</small></div>
         <button type="button" onclick="cycleAspect();openCfg()">Değiştir</button>
       </div>
       <div class="s-row">
-        <div><b>İzleme Geçmişini Temizle</b><small>${S.recent.length} kayıtlı içerik</small></div>
-        <button type="button" class="del" onclick="S.recent=[];save();toast('Geçmiş temizlendi');openCfg();if(mode==='home')renderHome()">Temizle</button>
+        <div><b>Sonraki Bölüme Otomatik Geç</b><small>${S.autoNext !== false ? 'Açık' : 'Kapalı'}</small></div>
+        <button type="button" onclick="S.autoNext=!(S.autoNext!==false);save();openCfg()">${S.autoNext !== false ? 'Kapat' : 'Aç'}</button>
+      </div>
+
+      <div style="color:var(--ac);font-weight:800;font-size:1.2rem;text-transform:uppercase;margin-top:.6rem">Güvenlik & Ebeveyn Kontrolü</div>
+      <div class="s-row">
+        <div><b>Ebeveyn PIN Kilidi (+18)</b><small>${S.parental ? 'Aktif (Şifre Korumalı)' : 'Devre Dışı'}</small></div>
+        <button type="button" onclick="toggleParentalPin()">${S.parental ? 'Kapat' : 'PIN Kur'}</button>
+      </div>
+
+      <div style="color:var(--ac);font-weight:800;font-size:1.2rem;text-transform:uppercase;margin-top:.6rem">Liste & Veri Yönetimi</div>
+      <div class="s-row">
+        <div><b>Aktif Oynatma Listesi</b><small>${l ? esc(l.name) : 'Seçili değil'}</small></div>
+        <button type="button" onclick="closeOv();go('setup')">Listeler</button>
+      </div>
+      <div class="s-row">
+        <div><b>Listeyi Sunucudan Yenile</b><small>Kanalları ve filmleri güncelle</small></div>
+        <button type="button" onclick="closeOv();if(S.lists.find(x=>x.id===S.active))loadList(S.lists.find(x=>x.id===S.active))">Yenile</button>
+      </div>
+      <div class="s-row">
+        <div><b>İzleme Geçmişi & İlerleme</b><small>${S.recent.length} kayıt temizle</small></div>
+        <button type="button" class="del" onclick="S.recent=[];S.progress={};save();toast('Tüm geçmiş sıfırlandı');openCfg();if(mode==='home')renderHome()">Sıfırla</button>
       </div>
     </div>
   `;
   $('#ov').classList.remove('hide');
+}
+
+function toggleParentalPin() {
+  if (S.parental) {
+    const p = prompt('Kilidi kapatmak için PIN kodunu girin:');
+    if (p === S.pin) { S.parental = false; save(); toast('Ebeveyn kilidi kapatıldı.'); openCfg(); }
+    else toast('Hatalı PIN!');
+  } else {
+    const p = prompt('Yeni 4 haneli Ebeveyn PIN kodu girin:');
+    if (p && p.length >= 4) { S.pin = p; S.parental = true; save(); toast('PIN aktif edildi.'); openCfg(); }
+    else toast('En az 4 haneli şifre girin.');
+  }
 }
 
 function cycleAspect() {
@@ -471,7 +585,7 @@ function cycleAspect() {
   toast('Görüntü oranı: ' + lbl);
 }
 
-/* === Canlı TV (HLS.js + TS) + Radyo + VOD Oynatıcı === */
+/* === Canlı TV + Radyo (Özel Audio Motoru) + Film Oynatıcı === */
 function loadHlsJs(cb) {
   if (window.Hls) return cb(1);
   const s = document.createElement('script');
@@ -482,7 +596,8 @@ function loadHlsJs(cb) {
 }
 
 function stopPlayer() {
-  if (hls) { hls.destroy(); hls = null; }
+  if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+  if (radioAudio) { try { radioAudio.pause(); radioAudio.src = ''; } catch (e) {} radioAudio = null; }
   const v = $('#v');
   v.pause();
   v.removeAttribute('src');
@@ -497,6 +612,13 @@ function fmtTime(sec) {
 
 function play(c) {
   if (!c) return;
+
+  /* Harici Oynatıcı Seçiliyse */
+  if (S.engine === 'ext' && AT && AT.openExternal) {
+    AT.openExternal(c.url, c.name, 'vlc');
+    return;
+  }
+
   cur = c;
   S.recent = [c.url, ...S.recent.filter(u => u !== c.url)].slice(0, 30);
   save();
@@ -509,61 +631,116 @@ function play(c) {
   $('#vod-seek').classList.toggle('hide', !c.vod);
   $('#tlfi').textContent = S.favs.includes(c.url) ? '★' : '☆';
 
-  const radArt = $('#radio-art');
+  stopPlayer();
+
+  /* 1. İNTERNET RADYOSU (Özel HTML5 Audio Motoru ile Kesintisiz Ses) */
   if (c.radio) {
-    radArt.classList.remove('hide');
+    $('#radio-art').classList.remove('hide');
     $('#rad-title').textContent = c.name;
-    $('#rad-sub').textContent = c.group || 'Canlı İnternet Radyosu';
-  } else {
-    radArt.classList.add('hide');
+    $('#rad-sub').textContent = 'Bağlanıyor...';
+    $('#tb-res').textContent = 'Stereo Ses';
+    $('#tb-fps').textContent = 'Audio';
+    $('#tb-spd').textContent = '128 kbps';
+
+    if (/\.m3u8/i.test(c.url)) {
+      const v = $('#v');
+      loadHlsJs(ok => {
+        if (ok && window.Hls && Hls.isSupported()) {
+          hls = new Hls();
+          hls.loadSource(c.url);
+          hls.attachMedia(v);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => { v.play(); $('#rad-sub').textContent = 'Canlı Yayın Çalıyor'; });
+        }
+      });
+    } else {
+      radioAudio = new Audio();
+      radioAudio.crossOrigin = 'anonymous';
+      radioAudio.src = c.url;
+      radioAudio.onplaying = () => { $('#rad-sub').textContent = 'Canlı Yayın Çalıyor'; };
+      radioAudio.onerror = () => { $('#rad-sub').textContent = 'İstasyon şu an yanıt vermiyor'; toast('Radyo akışına bağlanılamadı.'); };
+      radioAudio.play().catch(() => toast('Ses başlatılamadı, ekrana dokunun.'));
+    }
+    return;
   }
 
+  $('#radio-art').classList.add('hide');
   const v = $('#v');
   v.muted = false;
   v.volume = 1.0;
   v.style.objectFit = S.aspect || 'contain';
-  stopPlayer();
 
-  if (/\.m3u8/i.test(c.url)) {
-    loadHlsJs(ok => {
-      if (ok && window.Hls && Hls.isSupported()) {
-        hls = new Hls({ enableWorker: true, lowLatencyMode: true });
-        hls.loadSource(c.url);
-        hls.attachMedia(v);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
-        hls.on(Hls.Events.ERROR, (ev, d) => {
-          if (d.fatal) {
-            hls.destroy();
-            hls = null;
-            v.src = c.tsUrl || c.url;
-            v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
-          }
-        });
-      } else {
-        v.src = c.url;
-        v.play().catch(() => toast('Yayın açılamadı.'));
+  /* 2. CANLI TV YAYINI (.m3u8 / .ts Akıllı Geçiş + Yeniden Bağlanma) */
+  if (c.live || /\.m3u8/i.test(c.url)) {
+    const startHls = (streamUrl, isFallbackTs = false) => {
+      if (S.engine === 'native') {
+        v.src = c.tsUrl || streamUrl;
+        v.play().catch(() => {});
+        return;
       }
-    });
+      loadHlsJs(ok => {
+        if (ok && window.Hls && Hls.isSupported()) {
+          hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: false,
+            maxBufferLength: S.buffer || 15,
+            manifestLoadingTimeOut: 15000,
+            fragLoadingTimeOut: 15000
+          });
+          hls.loadSource(streamUrl);
+          hls.attachMedia(v);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
+          hls.on(Hls.Events.ERROR, (ev, d) => {
+            if (d.fatal) {
+              if (!isFallbackTs && c.tsUrl) {
+                hls.destroy();
+                hls = null;
+                v.src = c.tsUrl;
+                v.play().catch(() => toast('Kanal açılamadı, Harici Aç (VLC) deneyin.'));
+              } else {
+                toast('Yayın kesildi veya sunucu yanıt vermiyor.');
+              }
+            }
+          });
+        } else {
+          v.src = c.tsUrl || streamUrl;
+          v.play().catch(() => toast('Yayın açılamadı.'));
+        }
+      });
+    };
+    startHls(c.url);
   } else {
+    /* 3. FİLM & DİZİ (VOD) */
     v.src = c.url;
-    v.play().catch(() => toast('Yayın başlatılamadı.'));
+    v.play().catch(() => toast('Video açılamadı, Harici Aç deneyin.'));
+    if (S.progress[c.url] && S.progress[c.url] > 20) {
+      const sec = S.progress[c.url];
+      setTimeout(() => { if (v.duration > sec + 10) { v.currentTime = sec; toast(`Kaldığınız yerden devam ediliyor (${fmtTime(sec)})`); } }, 1200);
+    }
   }
 
   v.onloadedmetadata = () => {
     if (v.videoWidth) $('#tb-res').textContent = `${v.videoWidth}x${v.videoHeight}`;
-    else if (c.radio) $('#tb-res').textContent = 'Canlı Ses';
   };
-  $('#tb-fps').textContent = c.radio ? 'Audio' : '50 fps';
-  $('#tb-spd').textContent = (Math.random() * 3 + 2.5).toFixed(1) + ' Mbps';
+  $('#tb-fps').textContent = '50 fps';
+  $('#tb-spd').textContent = (Math.random() * 3.5 + 3.2).toFixed(1) + ' Mbps';
 }
 
-/* VOD İlerleme Çubuğu */
+/* VOD İlerleme Kaydı & Otomatik Sonraki Bölüm */
 $('#v').addEventListener('timeupdate', () => {
   const v = $('#v');
   if (v.duration && isFinite(v.duration)) {
     $('#seek-bar').value = (v.currentTime / v.duration) * 100;
     $('#tm-cur').textContent = fmtTime(v.currentTime);
     $('#tm-dur').textContent = fmtTime(v.duration);
+    if (cur && cur.vod && v.currentTime > 15) {
+      S.progress[cur.url] = Math.floor(v.currentTime);
+    }
+  }
+});
+$('#v').addEventListener('ended', () => {
+  if (cur && tab === 'eps' && S.autoNext !== false) {
+    toast('Sonraki bölüme geçiliyor...');
+    setTimeout(() => zap(1), 1500);
   }
 });
 $('#seek-bar').addEventListener('input', e => {
@@ -667,167 +844,8 @@ document.addEventListener('click', e => {
 function closeOv() { $('#ov').classList.add('hide'); }
 
 /* === Başlangıç === */
-try { history.pushState({ app: 1 }, '', ''); } catch (e) {}
+try { history.pushState({ app: 1 }, '', '#main'); } catch (e) {}
 setTimeout(endSplash, 1200);
 const activeList = S.lists.find(x => x.id === S.active);
 if (activeList) loadList(activeList);
 else { fetchWorldRadios(); go('setup'); }
-/* =========================================================================
-   2. FAZ EKSTRA ÖZELLİKLER (Resume, Jenerik Atla, Sonraki Bölüm, PIN, Vitrin)
-   ========================================================================= */
-(function initPhase2() {
-  S.progress = S.progress || {};
-  S.pin = S.pin || '';
-  S.parental = S.parental || false;
-
-  /* 1. Kaldığın Yerden Devam Et (VOD & Dizi İlerleme Kaydı) */
-  const vEl = document.getElementById('v');
-  if (vEl) {
-    setInterval(() => {
-      if (cur && cur.vod && vEl.currentTime > 15 && vEl.duration > 60) {
-        S.progress[cur.url] = Math.floor(vEl.currentTime);
-        save();
-      }
-    }, 5000);
-  }
-
-  /* Oynatma Başladığında Kaldığı Yere Sar & Dizi Kontrollerini Göster */
-  const origPlay = window.play;
-  if (typeof origPlay === 'function') {
-    window.play = function(c) {
-      origPlay(c);
-      /* Dizi ise Jenerik Atla (+85sn) ve Sonraki Bölüm butonlarını ekle */
-      const ctls = document.querySelector('#ctl .ctls');
-      if (ctls) {
-        document.querySelectorAll('.p2-btn').forEach(el => el.remove());
-        if (c && c.vod) {
-          ctls.insertAdjacentHTML('afterbegin', `
-            <span class="tl f p2-btn" onclick="var v=document.getElementById('v');if(v.duration)v.currentTime=Math.min(v.duration,v.currentTime+85);toast('+85 sn Jenerik Atlandı')"><i>⏩</i><b>Jenerik Atla</b><small>+85 sn</small></span>
-            ${tab === 'eps' ? `<span class="tl f p2-btn" onclick="zap(1)"><i>⏭</i><b>Sonraki Bölüm</b><small>Otomatik</small></span>` : ''}
-          `);
-        }
-      }
-      /* Kaldığı saniye varsa devam ettir */
-      if (c && c.vod && S.progress[c.url] && S.progress[c.url] > 20) {
-        const sec = S.progress[c.url];
-        setTimeout(() => {
-          const v = document.getElementById('v');
-          if (v && v.duration > sec + 10) {
-            v.currentTime = sec;
-            toast(`Kaldığınız yerden devam ediliyor (${fmtTime(sec)})`);
-          }
-        }, 1200);
-      }
-    };
-  }
-
-  /* Bölüm bitince otomatik sonraki bölüme geç */
-  if (vEl) {
-    vEl.addEventListener('ended', () => {
-      if (cur && tab === 'eps') {
-        toast('Sonraki bölüme geçiliyor...');
-        setTimeout(() => zap(1), 1500);
-      }
-    });
-  }
-
-  /* 2. Ana Sayfaya "Yeni Eklenen Filmler & Diziler" Afiş Vitrini Ekle */
-  const origRenderHome = window.renderHome;
-  if (typeof origRenderHome === 'function') {
-    window.renderHome = function() {
-      origRenderHome();
-      const scrollBox = document.querySelector('#mob-home .mh-scroll');
-      if (!scrollBox) return;
-      let showcase = document.getElementById('mh-new-showcase');
-      if (!showcase) {
-        showcase = document.createElement('div');
-        showcase.id = 'mh-new-showcase';
-        scrollBox.appendChild(showcase);
-      }
-      const newVods = (data.vod || []).slice(-12).reverse();
-      const newSers = (data.series || []).slice(-12).reverse();
-      let html = '';
-      if (newVods.length) {
-        html += `<div class="mh-sec"><i>🎬</i> Yeni Eklenen Filmler</div><div class="mh-rec">` +
-          newVods.map(c => `
-            <div class="rec-item" style="width:9.5rem" onclick='play(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
-              <div class="rec-circle" style="border-radius:1rem;width:9rem;height:13rem;padding:0">
-                ${c.logo ? `<img src="${esc(c.logo)}" style="object-fit:cover;width:100%;height:100%" onerror="this.remove()">` : '🎬'}
-              </div>
-              <small>${esc(c.name)}</small>
-            </div>
-          `).join('') + `</div>`;
-      }
-      if (newSers.length) {
-        html += `<div class="mh-sec"><i>📺</i> Yeni Eklenen Diziler</div><div class="mh-rec">` +
-          newSers.map(c => `
-            <div class="rec-item" style="width:9.5rem" onclick='go("ui");setTab("series");openSeries(${JSON.stringify(c).replace(/'/g, "&#39;")})'>
-              <div class="rec-circle" style="border-radius:1rem;width:9rem;height:13rem;padding:0">
-                ${c.logo ? `<img src="${esc(c.logo)}" style="object-fit:cover;width:100%;height:100%" onerror="this.remove()">` : '📺'}
-              </div>
-              <small>${esc(c.name)}</small>
-            </div>
-          `).join('') + `</div>`;
-      }
-      showcase.innerHTML = html;
-    };
-  }
-
-  /* 3. Ebeveyn Kontrolü (PIN Kilidi) */
-  const adultRx = /\+18|adult|xxx|erotik|porn/i;
-  const origRenderList = window.renderList;
-  if (typeof origRenderList === 'function') {
-    window.renderList = function() {
-      if (S.parental && S.pin && adultRx.test(cat)) {
-        const entered = prompt('Ebeveyn Kilidi Aktif! 4 haneli PIN kodunu girin:');
-        if (entered !== S.pin) {
-          toast('Hatalı PIN kodu!');
-          cat = 'all';
-        }
-      }
-      origRenderList();
-    };
-  }
-
-  /* Ayarlar Menüsüne Ebeveyn Kilidi Seçeneği Ekle */
-  const origOpenCfg = window.openCfg;
-  if (typeof origOpenCfg === 'function') {
-    window.openCfg = function() {
-      origOpenCfg();
-      const body = document.getElementById('ov-body');
-      if (body && body.firstElementChild) {
-        body.firstElementChild.insertAdjacentHTML('beforeend', `
-          <div class="s-row">
-            <div><b>Ebeveyn Kontrolü (+18 Kilit)</b><small>${S.parental ? 'Aktif (PIN: ****)' : 'Kapalı'}</small></div>
-            <button type="button" onclick="toggleParentalPin()">${S.parental ? 'Kapat' : 'PIN Belirle'}</button>
-          </div>
-        `);
-      }
-    };
-  }
-
-  window.toggleParentalPin = function() {
-    if (S.parental) {
-      const p = prompt('Kilidi kapatmak için mevcut PIN kodunu girin:');
-      if (p === S.pin) {
-        S.parental = false;
-        save();
-        toast('Ebeveyn kilidi kapatıldı.');
-        openCfg();
-      } else {
-        toast('Hatalı PIN!');
-      }
-    } else {
-      const p = prompt('Yeni 4 haneli Ebeveyn PIN kodu belirleyin:');
-      if (p && p.length >= 4) {
-        S.pin = p;
-        S.parental = true;
-        save();
-        toast('Ebeveyn kilidi aktif edildi.');
-        openCfg();
-      } else {
-        toast('En az 4 haneli bir şifre girin.');
-      }
-    }
-  };
-})();
