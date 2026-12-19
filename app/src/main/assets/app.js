@@ -144,7 +144,8 @@ function go(m){
 
 
 
-function endSplash(){if(!splashOn)return;splashOn=false;const s=$('#splash');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),600)}}
+function endSplash(){if(!splashOn)return;splashOn=false;const s=$('#splash');if(s){s.classList.add('hide');s.style.display='none';s.remove()}}
+
 
 /* ================= Listeler ================= */
 function renderSetup(){const s=$('#sl');s.innerHTML=S.lists.length?S.lists.map((l,i)=>`<div class="row"><div><b>${esc(l.name)}</b><small>${l.type==='xt'?'Xtream · '+esc(l.host):'M3U · '+esc(l.url)}</small></div><span><span class="btn f" tabindex="0" data-a="open" data-i="${i}">Aç</span><span class="btn f" tabindex="0" data-a="del" data-i="${i}">Sil</span></span></div>`).join(''):'<div class="empty">Henüz liste yok.</div>'}
