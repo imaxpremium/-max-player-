@@ -194,3 +194,10 @@ input:focus { border-color: var(--ac); }
 .ov-tab.on { background: var(--ac); color: #fff; }
 #ov-body { overflow-y: auto; font-size: 1.35rem; line-height: 1.45; }
 #toast { position: fixed; bottom: 8rem; left: 50%; transform: translateX(-50%); background: #222532; color: #fff; padding: .95rem 1.7rem; border-radius: 2rem; font-size: 1.3rem; z-index: 9999; box-shadow: 0 .4rem 1.6rem rgba(0,0,0,.5); max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Android TV Kumanda Odak (Focus) Vurgusu */
+.f:focus {
+  outline: .25rem solid #ff3b30 !important;
+  outline-offset: .2rem;
+  transform: scale(1.03);
+  transition: transform .12s ease;
+}
