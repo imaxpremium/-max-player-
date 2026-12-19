@@ -254,3 +254,4 @@ body.mob #top { z-index: 999 !important; pointer-events: auto !important; }
 #setup * {
   pointer-events: auto !important;
 }
+#setup { padding-bottom: 12rem !important; overflow-y: auto !important; }
