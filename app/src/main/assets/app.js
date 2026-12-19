@@ -1011,3 +1011,33 @@ else { fetchWorldRadios(); go('setup'); }
     }, 1000);
   };
 })();
+/* === Platform Dizileri Kesin Filtre & Radyo Temizliği === */
+window.fetchWorldRadios = async function() {
+  const listRadios = (data.live || [])
+    .filter(c => /radyo|radio|\bfm\b/i.test(c.group) || /radyo|radio|\bfm\b/i.test(c.name))
+    .map(c => ({ ...c, group: 'Liste Radyoları', radio: 1 }));
+  data.radio = [...listRadios, ...WEB_RADIOS];
+};
+
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-a="plat"]');
+  if (!p) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const q = (p.dataset.q || '').toLowerCase();
+  go('ui');
+  tab = 'series';
+  cat = 'all';
+  $$('#top .tab').forEach(x => x.classList.toggle('on', x.dataset.t === 'series'));
+  $('#bt').textContent = `${q.toUpperCase()} DİZİLERİ`;
+  $('#q').value = q;
+
+  const filtered = (data.series || []).filter(c =>
+    (c.name && c.name.toLowerCase().includes(q)) ||
+    (c.group && c.group.toLowerCase().includes(q))
+  );
+  curList = filtered;
+  $('#cats').innerHTML = `<div class="cat on"><span>${q.toUpperCase()}</span><b>${filtered.length}</b></div>`;
+  $('#bs').textContent = `${filtered.length} dizi`;
+  renderList();
+}, true);
