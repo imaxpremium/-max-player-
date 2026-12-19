@@ -1,6 +1,6 @@
 :root {
-  --bg: #0c0d11;
-  --card: #161821;
+  --bg: #0b0c0e;
+  --card: #15171c;
   --ac: #e52d27;
   --txt: #f3f5f9;
   --mut: #8b90a0;
@@ -19,48 +19,53 @@ body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; }
 .sp-bar i { display: block; width: 60%; height: 100%; background: var(--ac); animation: load 1.2s infinite ease-in-out; }
 @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
 
-/* Genel Ekranlar */
-.scr { position: fixed; inset: 0; overflow-y: auto; padding: 0 0 8.5rem; z-index: 10; background: var(--bg); }
-#ui, #setup, #detail { padding: 1.4rem 1.4rem 8.5rem; }
+/* Ekranlar */
+.scr { position: fixed; inset: 0; overflow-y: auto; padding: 1.4rem 1.4rem 8.5rem; z-index: 10; background: var(--bg); }
 
-/* UDASHBOARD Üst Bar */
-.ub-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 1.4rem; background: linear-gradient(to bottom, rgba(12,13,17,.95), rgba(12,13,17,0)); }
-.ub-brand { display: flex; flex-direction: column; cursor: pointer; }
-.ub-logo { font-size: 1.9rem; font-weight: 900; letter-spacing: .05rem; color: #fff; }
-.ub-logo b { color: var(--ac); }
-.ub-brand small { font-size: 1.15rem; color: var(--mut); }
-.ub-actions { display: flex; align-items: center; gap: .9rem; }
-.ub-ico { width: 3.4rem; height: 3.4rem; border-radius: 50%; background: rgba(255,255,255,.1); backdrop-filter: blur(8px); display: grid; place-items: center; font-size: 1.45rem; cursor: pointer; }
-.ub-avatar { width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #f1c40f; color: #111; font-weight: 900; font-size: 1.5rem; display: grid; place-items: center; cursor: pointer; }
+/* Yeni Ana Sayfa Üst Başlık */
+.nh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.6rem; }
+.nh-user { display: flex; align-items: center; gap: 1.1rem; cursor: pointer; }
+.nh-av { width: 4.2rem; height: 4.2rem; border-radius: 50%; background: #22252d; border: .1rem solid rgba(255,255,255,.1); color: #fff; font-size: 1.7rem; font-weight: 800; display: grid; place-items: center; }
+.nh-user small { display: block; font-size: 1.15rem; color: var(--mut); }
+.nh-user b { font-size: 1.85rem; font-weight: 800; color: #fff; }
+.nh-acts { display: flex; align-items: center; gap: .8rem; }
+.nh-ibtn { width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--card); border: .1rem solid rgba(255,255,255,.07); display: grid; place-items: center; font-size: 1.5rem; cursor: pointer; }
 
-/* Hero Banner Vitrin */
-.hero-box { position: relative; width: 100%; height: 38rem; margin-top: -5.8rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
-.mini-hero { height: 26rem; margin-top: 0; border-radius: 1.6rem; margin-bottom: 1.4rem; }
-.hero-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-.hero-grad { position: absolute; inset: 0; background: linear-gradient(to top, var(--bg) 5%, rgba(12,13,17,.65) 45%, rgba(12,13,17,.25) 100%); }
-.hero-content { position: relative; z-index: 2; padding: 1.6rem; text-align: center; }
-.hero-tag { display: inline-block; background: var(--ac); color: #fff; font-size: 1rem; font-weight: 800; padding: .25rem .7rem; border-radius: .4rem; margin-bottom: .6rem; letter-spacing: .05rem; }
-.hero-content h2 { font-size: 2.3rem; font-weight: 900; line-height: 1.15; text-shadow: 0 .2rem 1rem rgba(0,0,0,.8); }
-.hero-content p { font-size: 1.25rem; color: #d0d4e0; margin: .5rem 0 1.2rem; }
-.hero-btns { display: flex; align-items: center; justify-content: center; gap: 1rem; }
-.hbtn-play { background: #f3f5f9; color: #111; border: none; border-radius: 2.4rem; padding: 1rem 2.4rem; font-size: 1.45rem; font-weight: 800; cursor: pointer; }
-.hbtn-round { width: 4rem; height: 4rem; border-radius: 50%; background: rgba(255,255,255,.16); backdrop-filter: blur(8px); border: .1rem solid rgba(255,255,255,.2); color: #fff; font-size: 1.8rem; display: grid; place-items: center; cursor: pointer; }
-
-/* Ana Sayfa Bölümleri & Kompakt Kartlar */
-.home-sections { padding: 0 1.4rem; }
-.sec-head { display: flex; align-items: center; justify-content: space-between; margin: 1.6rem 0 .9rem; }
-.sec-head b { font-size: 1.6rem; font-weight: 800; }
-.sec-head span { font-size: 1.2rem; color: var(--mut); cursor: pointer; }
+/* Ana Sayfa Bölüm Başlıkları */
+.nh-sec-row { display: flex; align-items: center; justify-content: space-between; margin: 1.6rem 0 .9rem; }
+.nh-sec-title { display: flex; align-items: center; gap: .8rem; }
+.nh-sec-title b { font-size: 1.55rem; font-weight: 800; }
+.live-dot { color: #ff4b4b; font-size: 1.15rem; font-weight: 700; }
+.nh-more { font-size: 1.2rem; color: var(--mut); cursor: pointer; }
 .h-row { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: none; }
 .h-row::-webkit-scrollbar { display: none; }
 
-/* Kompakt Film / Dizi Afiş Kartı (Telefona Tam Orantılı) */
-.p-card { flex: none; width: 10.4rem; position: relative; cursor: pointer; }
-.p-thumb { width: 10.4rem; height: 14.8rem; border-radius: 1rem; background: var(--card); overflow: hidden; position: relative; display: grid; place-items: center; font-size: 2.2rem; border: .1rem solid rgba(255,255,255,.08); }
+/* Bugünün Maçları Kartı (image_J2bFsO.png Tarzı) */
+.nh-mcard { flex: none; width: 22rem; background: var(--card); border: .12rem solid rgba(229,45,39,.45); border-radius: 1.3rem; padding: 1.1rem 1.2rem; cursor: pointer; display: flex; flex-direction: column; gap: .7rem; }
+.nh-mtop { display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; color: var(--mut); }
+.nh-mtop span.live { color: #ff4b4b; font-weight: 800; }
+.nh-mrow { display: flex; justify-content: space-between; align-items: center; font-size: 1.35rem; font-weight: 700; }
+.nh-mrow i { font-style: normal; color: #ff4b4b; font-weight: 800; }
+.nh-mbot { border-top: .1rem solid rgba(255,255,255,.07); padding-top: .6rem; font-size: 1.1rem; color: #b8becd; font-weight: 700; text-transform: uppercase; }
+
+/* Yarıda Bırakılanlar Boş Kutusu */
+.nh-empty-box { background: var(--card); border: .1rem solid rgba(255,255,255,.07); border-radius: 1.2rem; padding: 1.4rem; display: flex; align-items: center; gap: 1.1rem; color: var(--mut); font-size: 1.25rem; margin-top: 1.4rem; }
+.nh-empty-box i { font-style: normal; font-size: 2rem; opacity: .7; }
+
+/* Kare Kanal Kutucukları (Favori & Son İzlenen) */
+.ch-tile { flex: none; width: 10.4rem; text-align: center; position: relative; cursor: pointer; }
+.ch-tile-box { width: 10.4rem; height: 10rem; border-radius: 1.3rem; background: var(--card); border: .1rem solid rgba(255,255,255,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: .8rem; }
+.ch-tile-box img { width: 5.2rem; height: 5.2rem; object-fit: contain; }
+.ch-tile-box small { font-size: 1.05rem; font-weight: 700; color: #d0d4e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.rec-del { position: absolute; top: .4rem; right: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(0,0,0,.75); color: #fff; font-size: 1rem; display: grid; place-items: center; z-index: 4; }
+
+/* Kompakt Film / Dizi Afiş Kartları (★ Puan Rozetli) */
+.p-card { flex: none; width: 10.6rem; position: relative; cursor: pointer; }
+.p-thumb { width: 10.6rem; height: 15.2rem; border-radius: 1rem; background: var(--card); overflow: hidden; position: relative; display: grid; place-items: center; font-size: 2.2rem; border: .1rem solid rgba(255,255,255,.08); }
 .p-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.p-badge { position: absolute; bottom: .5rem; left: .4rem; right: .4rem; background: rgba(12,13,17,.88); color: #fff; font-size: .95rem; font-weight: 700; padding: .25rem .4rem; border-radius: .4rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-cat-tag { position: absolute; top: .4rem; left: .4rem; background: rgba(229,45,39,.9); color: #fff; font-size: .85rem; font-weight: 800; padding: .15rem .45rem; border-radius: .35rem; max-width: 85%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.p-card small { display: block; margin-top: .45rem; font-size: 1.15rem; color: #d8dce8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-rate { position: absolute; top: .5rem; right: .5rem; background: rgba(11,12,14,.85); color: #f1c40f; font-size: 1rem; font-weight: 800; padding: .2rem .5rem; border-radius: .5rem; }
+.p-card b { display: block; margin-top: .5rem; font-size: 1.18rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-card small { display: block; margin-top: .2rem; font-size: 1.02rem; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Devam Et Yatay Kartı */
 .cont-card { flex: none; width: 15.5rem; position: relative; cursor: pointer; }
@@ -70,13 +75,6 @@ body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; }
 .cont-prog i { display: block; height: 100%; background: var(--ac); }
 .cont-card small { display: block; margin-top: .4rem; font-size: 1.2rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cont-card span { font-size: 1.05rem; color: var(--mut); }
-
-/* Son İzlenen Kanal Kartı (UDASHBOARD Tarzı Kare Koyu Kutu) */
-.ch-tile { flex: none; width: 10.2rem; text-align: center; position: relative; cursor: pointer; }
-.ch-tile-box { width: 10.2rem; height: 9.6rem; border-radius: 1.2rem; background: var(--card); border: .1rem solid rgba(255,255,255,.07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: .8rem; }
-.ch-tile-box img { width: 5.4rem; height: 5.4rem; object-fit: contain; }
-.ch-tile small { display: block; margin-top: .45rem; font-size: 1.05rem; font-weight: 700; color: #c8cddb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rec-del { position: absolute; top: .4rem; right: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(0,0,0,.75); color: #fff; font-size: 1rem; display: grid; place-items: center; z-index: 4; }
 
 /* Alt Gezinti Çubuğu */
 #top { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(14,15,20,.96); backdrop-filter: blur(12px); border-top: .1rem solid rgba(255,255,255,.08); padding: .5rem .2rem; }
@@ -113,8 +111,8 @@ body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; }
 .ch .s { color: #f1c40f; font-size: 1.6rem; padding: .3rem; }
 .watched-badge { display: inline-block; background: rgba(46,204,113,.2); color: #2ecc71; font-size: 1rem; padding: .15rem .5rem; border-radius: .4rem; margin-left: .5rem; font-weight: 700; }
 
-/* Maç Kartları (image_7AE_Z2 Tarzı) */
-.lg-header { font-size: 1.4rem; font-weight: 800; color: #fff; margin: 1.2rem 0 .6rem; display: flex; align-items: center; gap: .6rem; }
+/* Maç Kartları */
+.lg-header { font-size: 1.4rem; font-weight: 800; color: #fff; margin: 1.2rem 0 .6rem; }
 .match-card { background: var(--card); border-radius: 1.2rem; padding: 1.1rem 1.2rem; border: .1rem solid rgba(255,255,255,.06); display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; }
 .m-time { width: 5.2rem; text-align: center; font-size: 1.25rem; font-weight: 800; color: var(--mut); border-right: .1rem solid rgba(255,255,255,.08); padding-right: .8rem; }
 .m-time.live { color: var(--ac); }
@@ -124,7 +122,7 @@ body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; }
 .m-play-ico { width: 3.4rem; height: 3.4rem; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 1.3rem; flex-shrink: 0; }
 .m-play-ico.ok { background: rgba(46,204,113,.2); color: #2ecc71; }
 
-/* Film / Dizi Detay Ekranı */
+/* Detay Ekranı */
 .det-wrap { max-width: 60rem; margin: 0 auto; }
 .det-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; }
 .det-badge { background: rgba(229,45,39,.2); color: var(--ac); padding: .4rem .9rem; border-radius: .7rem; font-size: 1.15rem; font-weight: 700; }
@@ -165,11 +163,12 @@ input { width: 100%; background: var(--card); border: .15rem solid rgba(255,255,
 .s-acts button { padding: .65rem 1.1rem; border-radius: .8rem; border: none; font-weight: 700; font-size: 1.25rem; cursor: pointer; background: var(--ac); color: #fff; }
 .s-acts button.del { background: #2a2d3a; }
 
-/* Oynatıcı */
-#play { position: fixed; inset: 0; background: #000; z-index: 100; }
+/* Oynatıcı & Dokunmatik HUD */
+#play { position: fixed; inset: 0; background: #000; z-index: 100; touch-action: none; }
 #v { width: 100%; height: 100%; object-fit: contain; }
 #radio-art { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; background: radial-gradient(circle,#1e2230 0%,#090a0d 80%); pointer-events: none; }
 .rad-disc { width: 10rem; height: 10rem; border-radius: 50%; background: var(--ac); display: grid; place-items: center; font-size: 4rem; }
+#gesture-hud { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15,17,24,.9); border: .15rem solid rgba(255,255,255,.15); padding: 1.2rem 2rem; border-radius: 1.4rem; font-size: 1.8rem; font-weight: 800; color: #fff; z-index: 150; pointer-events: none; }
 #ctl { position: fixed; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.78) 0%, transparent 28%, transparent 55%, rgba(0,0,0,.92) 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 1.4rem; z-index: 110; }
 #ptop { display: flex; align-items: center; gap: 1rem; }
 #ctt { flex: 1; font-size: 1.65rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -190,17 +189,15 @@ input { width: 100%; background: var(--card); border: .15rem solid rgba(255,255,
 .tbadge { background: rgba(255,255,255,.12); padding: .2rem .5rem; border-radius: .4rem; font-size: .95rem; font-weight: 700; }
 .ctls { display: flex; gap: .75rem; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: none; }
 .ctls::-webkit-scrollbar { display: none; }
-.tl { flex: none; background: rgba(255,255,255,.11); padding: .8rem 1.1rem; border-radius: 1rem; display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 7.6rem; cursor: pointer; }
+.tl { flex: none; background: rgba(255,255,255,.11); padding: .8rem 1.1rem; border-radius: 1rem; display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 7.4rem; cursor: pointer; }
 .tl i { font-style: normal; font-size: 1.55rem; }
 .tl b { font-size: 1.1rem; }
 .tl small { font-size: .9rem; color: var(--mut); }
 
-/* Sağ Alt Sonraki Bölüm Uyarısı */
 #next-ep-toast { position: fixed; right: 1.4rem; bottom: 10.5rem; z-index: 950; background: rgba(18,20,28,.96); border: .15rem solid var(--ac); border-radius: 1.2rem; padding: 1rem 1.4rem; color: #fff; display: flex; align-items: center; gap: .9rem; box-shadow: 0 .6rem 2rem rgba(0,0,0,.6); cursor: pointer; }
 #next-ep-toast b { font-size: 1.3rem; display: block; }
 #next-ep-toast small { font-size: 1.05rem; color: var(--mut); }
 
-/* Modal & Toast */
 #ov { position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 200; display: grid; place-items: center; padding: 1.4rem; }
 .ov-card { width: 100%; max-width: 46rem; max-height: 82vh; background: var(--card); border-radius: 1.5rem; padding: 1.5rem; display: flex; flex-direction: column; }
 .ov-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; font-size: 1.65rem; }
