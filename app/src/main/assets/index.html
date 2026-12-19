@@ -8,7 +8,6 @@
 </head>
 <body class="mob">
 
-<!-- Açılış Ekranı -->
 <div id="splash" onclick="endSplash()">
   <div class="sp-logo">IMAX<span>PLAYER</span></div>
   <div class="sp-bar"><i></i></div>
@@ -24,6 +23,7 @@
   </div>
   <div id="spin" class="hide"></div>
   <div id="num" class="hide"></div>
+  <div id="gesture-hud" class="hide"></div>
 
   <div id="ctl" class="hide">
     <div id="ptop">
@@ -64,7 +64,8 @@
     <div class="ctls" id="p-ctls">
       <span class="tl f" tabindex="0" data-a="zprev"><i>‹</i><b>Önceki</b><small>Kanal -1</small></span>
       <span class="tl f" tabindex="0" data-a="znext"><i>›</i><b>Sonraki</b><small>Kanal +1</small></span>
-      <span class="tl f" tabindex="0" data-a="popt"><i>♪</i><b>Ses / Altyazı</b><small>Dil &amp; Parça</small></span>
+      <span class="tl f" tabindex="0" data-a="pmute"><i id="tlmi">🔊</i><b>Ses</b><small id="tlms">Açık</small></span>
+      <span class="tl f" tabindex="0" data-a="popt"><i>♪</i><b>Dil / Altyazı</b><small>Parça Seç</small></span>
       <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Liste</b><small>Gezin</small></span>
       <span class="tl f" tabindex="0" data-a="paspect"><i>◰</i><b>Oran</b><small id="tlas">Sığdır</small></span>
       <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs">Ekle</small></span>
@@ -74,7 +75,7 @@
   </div>
 </div>
 
-<!-- Alt Gezinti Çubuğu -->
+<!-- Alt Gezinti Çubuğu (Eski Player Düzeni Korundu) -->
 <div id="top" class="hide">
   <div class="pill">
     <span class="tab f on" tabindex="0" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
@@ -87,68 +88,64 @@
   </div>
 </div>
 
-<!-- Ana Sayfa (UDASHBOARD Vitrin Tarzı) -->
+<!-- Ana Sayfa (Yeni Örnek Görseldeki Tasarım) -->
 <div id="home" class="scr hide">
-  <div class="ub-topbar">
-    <div class="ub-brand" data-a="lists">
-      <span class="ub-logo">IMAX<b>PLAYER</b></span>
-      <small id="muname">Listem ▼</small>
-    </div>
-    <div class="ub-actions">
-      <span class="ub-ico f" tabindex="0" data-a="qr" title="QR ile Ekle">▦</span>
-      <span class="ub-ico f" tabindex="0" data-a="search" title="Ara">🔍</span>
-      <span class="ub-ico f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</span>
-      <div class="ub-avatar f" tabindex="0" data-a="lists" id="mav">U</div>
-    </div>
-  </div>
-
-  <!-- Hero Vitrin -->
-  <div id="home-hero" class="hero-box">
-    <img id="hero-img" alt="">
-    <div class="hero-grad"></div>
-    <div class="hero-content">
-      <span id="hero-badge" class="hero-tag">ÖNE ÇIKAN</span>
-      <h2 id="hero-title">Hoş Geldiniz</h2>
-      <p id="hero-meta">Yayın listeniz hazır</p>
-      <div class="hero-btns">
-        <button type="button" id="hero-play" class="hbtn-play f" tabindex="0">▶ Hemen İzle</button>
-        <button type="button" id="hero-fav" class="hbtn-round f" tabindex="0" title="Listeme Ekle">+</button>
-        <button type="button" id="hero-info" class="hbtn-round f" tabindex="0" title="Detay">ⓘ</button>
+  <div class="nh-head">
+    <div class="nh-user f" tabindex="0" data-a="lists">
+      <div class="nh-av" id="mav">U</div>
+      <div>
+        <small>Hoş geldiniz</small>
+        <b id="muname">united ⌄</b>
       </div>
     </div>
-  </div>
-
-  <div class="home-sections">
-    <div id="mh-continue"></div>
-
-    <div class="sec-head">
-      <b>Son İzlenen Kanallar</b>
-      <span data-a="tab" data-t="live">Tümünü gör →</span>
+    <div class="nh-acts">
+      <span class="nh-ibtn f" tabindex="0" data-a="qr" title="QR Ekle">▦</span>
+      <span class="nh-ibtn f" tabindex="0" data-a="search" title="Ara">🔍</span>
+      <span class="nh-ibtn f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</span>
     </div>
-    <div id="mh-rec-live" class="h-row"></div>
-
-    <div id="mh-new-vod"></div>
-    <div id="mh-new-series"></div>
   </div>
+
+  <!-- Bugünün Maçları -->
+  <div class="nh-sec-row">
+    <div class="nh-sec-title"><b>Bugünün maçları</b><span class="live-dot">• 6 canlı</span></div>
+    <span class="nh-more" data-a="tab" data-t="sport">Tümü ›</span>
+  </div>
+  <div id="nh-matches" class="h-row"></div>
+
+  <!-- Yarıda Bıraktığın Film ve Diziler -->
+  <div id="nh-continue-wrap"></div>
+
+  <!-- Favori Kanallar -->
+  <div class="nh-sec-row">
+    <div class="nh-sec-title"><b>Favori kanallar</b></div>
+    <span class="nh-more" data-a="tab" data-t="fav">Tümü ›</span>
+  </div>
+  <div id="nh-fav-live" class="h-row"></div>
+
+  <!-- Son İzlenen Kanallar -->
+  <div class="nh-sec-row">
+    <div class="nh-sec-title"><b>Son izlenen kanallar</b></div>
+    <span class="nh-more" data-a="tab" data-t="live">Tümü ›</span>
+  </div>
+  <div id="nh-rec-live" class="h-row"></div>
+
+  <!-- Son Eklenen Filmler -->
+  <div class="nh-sec-row">
+    <div class="nh-sec-title"><b>Son eklenen filmler</b></div>
+    <span class="nh-more" data-a="tab" data-t="vod">Tümü ›</span>
+  </div>
+  <div id="nh-new-vod" class="h-row"></div>
+
+  <!-- Son Eklenen Diziler -->
+  <div class="nh-sec-row">
+    <div class="nh-sec-title"><b>Son eklenen diziler</b></div>
+    <span class="nh-more" data-a="tab" data-t="series">Tümü ›</span>
+  </div>
+  <div id="nh-new-series" class="h-row"></div>
 </div>
 
 <!-- Liste / Maçlar / Radyo Ekranı -->
 <div id="ui" class="scr hide">
-  <div id="ui-hero" class="hero-box mini-hero hide">
-    <img id="ui-hero-img" alt="">
-    <div class="hero-grad"></div>
-    <div class="hero-content">
-      <span id="ui-hero-badge" class="hero-tag">POPÜLER</span>
-      <h2 id="ui-hero-title">Başlık</h2>
-      <p id="ui-hero-meta"></p>
-      <div class="hero-btns">
-        <button type="button" id="ui-hero-play" class="hbtn-play f" tabindex="0">▶ Hemen İzle</button>
-        <button type="button" id="ui-hero-fav" class="hbtn-round f" tabindex="0">+</button>
-        <button type="button" id="ui-hero-info" class="hbtn-round f" tabindex="0">ⓘ</button>
-      </div>
-    </div>
-  </div>
-
   <div class="ui-head">
     <div class="ui-title-row">
       <div>
@@ -242,7 +239,6 @@
   </div>
 </div>
 
-<!-- Modal / Overlay -->
 <div id="ov" class="hide">
   <div class="ov-card">
     <div class="ov-head">
