@@ -125,7 +125,8 @@
   <input id="fp" class="f" type="password" placeholder="••••••">
 </div>
 <div style="margin-top:1.2rem;display:flex;gap:.8rem;flex-wrap:wrap">
-  <span class="btn f" tabindex="0" onclick="saveMyList()">Listeyi kaydet</span>
+  <button type="button" class="btn f" style="cursor:pointer" onclick="(function(){try{if(typeof saveMyList==='function'){saveMyList()}else{alert('app.js yuklenmedi!')}}catch(e){alert(e.message)}})()">Listeyi kaydet</button>
+
   <span class="btn f" tabindex="0" onclick="if(typeof openQr==='function')openQr()">Telefondan ekle (QR)</span>
 </div>
 <div id="st" style="margin-top:1rem;color:var(--ac);font-size:1.2rem"></div>
