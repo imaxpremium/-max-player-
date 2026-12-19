@@ -933,33 +933,47 @@ setTimeout(endSplash,3500);$('#splash').addEventListener('click',endSplash);
 const last=S.lists.find(l=>l.id===S.active);
 if(last)loadList(last);else{boot=false;go('setup')}
 
-/* === Liste Ekleme & Sanal Klavye Kesin Düzeltme === */
+/* === Liste Ekleme & Xtream Geçiş Kesin Çözüm === */
+window.stype = window.stype || 'm3u';
 function startEdit(i){if(!i)return;i.removeAttribute('readonly');i.readOnly=false;i.focus()}
 setInterval(()=>{document.querySelectorAll('input[readonly]').forEach(x=>{x.removeAttribute('readonly');x.readOnly=false})},400);
 
-/* === Liste Ekleme & Sanal Klavye Kesin Düzeltme === */
-function startEdit(i){if(!i)return;i.removeAttribute('readonly');i.readOnly=false;i.focus()}
-setInterval(()=>{document.querySelectorAll('input[readonly]').forEach(x=>{x.removeAttribute('readonly');x.readOnly=false})},400);
+function switchSetupTab(toXt){
+  window.stype = toXt ? 'xt' : 'm3u';
+  const btns = document.querySelectorAll('#setup .seg span, #setup .seg button, [data-a="type"]');
+  btns.forEach(b=>{
+    const isXtBtn = b.dataset.t==='xt' || /xtream/i.test(b.textContent);
+    b.classList.toggle('on', toXt ? isXtBtn : !isXtBtn);
+  });
+  const gm = document.getElementById('gm');
+  const gx = document.getElementById('gx');
+  if(gm) gm.classList.toggle('hide', toXt);
+  if(gx) gx.classList.toggle('hide', !toXt);
+}
 
 function handleSetupTap(e){
-  const inp=e.target.closest('input');
+  const inp = e.target.closest('input');
   if(inp){inp.removeAttribute('readonly');inp.readOnly=false;inp.focus();return}
-  const t=e.target.closest('[data-a]')||e.target.closest('.seg span, .seg button, .btn');
-  if(!t)return;
-  const a=t.dataset.a||'';
-  if(a==='type'||t.textContent.includes('Xtream')||t.textContent.includes('M3U')){
+  const t = e.target.closest('[data-a], .seg span, .seg button, .btn');
+  if(!t) return;
+  const a = t.dataset.a || '';
+  const txt = t.textContent || '';
+  if(a==='type' || /xtream|m3u/i.test(txt)){
     e.preventDefault();
-    const isXt=t.dataset.t==='xt'||t.textContent.includes('Xtream');
-    stype=isXt?'xt':'m3u';
-    document.querySelectorAll('.seg span, .seg button').forEach(b=>b.classList.toggle('on',b===t));
-    const gm=document.getElementById('gm'),gx=document.getElementById('gx');
-    if(gm)gm.classList.toggle('hide',isXt);
-    if(gx)gx.classList.toggle('hide',!isXt);
+    e.stopPropagation();
+    const toXt = t.dataset.t==='xt' || /xtream/i.test(txt);
+    switchSetupTab(toXt);
   }
-  else if(a==='add'||t.textContent.includes('kaydet')){e.preventDefault();if(typeof addList==='function')addList()}
-  else if(a==='qr'||t.textContent.includes('QR')){e.preventDefault();if(typeof openQr==='function')openQr()}
-  else if(a==='open'){if(typeof loadList==='function')loadList(S.lists[+t.dataset.i])}
-  else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();if(typeof renderSetup==='function')renderSetup()}
+  else if(a==='add' || /kaydet/i.test(txt)){
+    e.preventDefault();
+    if(typeof addList==='function') addList();
+  }
+  else if(a==='qr' || /qr/i.test(txt)){
+    e.preventDefault();
+    if(typeof openQr==='function') openQr();
+  }
+  else if(a==='open'){if(typeof loadList==='function') loadList(S.lists[+t.dataset.i])}
+  else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();if(typeof renderSetup==='function') renderSetup()}
 }
-document.addEventListener('touchend',handleSetupTap,{capture:true,passive:false});
-document.addEventListener('click',handleSetupTap,true);
+document.addEventListener('touchend', handleSetupTap, {capture:true, passive:false});
+document.addEventListener('click', handleSetupTap, true);
