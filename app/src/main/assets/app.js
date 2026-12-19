@@ -932,3 +932,23 @@ applyCfg();renderSetup();
 setTimeout(endSplash,3500);$('#splash').addEventListener('click',endSplash);
 const last=S.lists.find(l=>l.id===S.active);
 if(last)loadList(last);else{boot=false;go('setup')}
+/* === Liste Ekleme & Dokunmatik Klavye Düzeltmesi === */
+function startEdit(i){if(!i)return;i.readOnly=false;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
+document.addEventListener('DOMContentLoaded',()=>$$('input').forEach(x=>x.readOnly=false));
+setTimeout(()=>$$('input').forEach(x=>x.readOnly=false),500);
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');
+  if(!t)return;
+  const a=t.dataset.a;
+  if(a==='type'){
+    stype=t.dataset.t;
+    $$('[data-a="type"]').forEach(b=>b.classList.toggle('on',b===t));
+    if($('#gm'))$('#gm').classList.toggle('hide',stype!=='m3u');
+    if($('#gx'))$('#gx').classList.toggle('hide',stype!=='xt');
+  }
+  else if(a==='add'){if(typeof addList==='function')addList()}
+  else if(a==='open'){if(typeof loadList==='function')loadList(S.lists[+t.dataset.i])}
+  else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();if(typeof renderSetup==='function')renderSetup()}
+  else if(a==='homebtn'){if(typeof hasData==='function'&&hasData())go('home');else toast('Önce bir liste açın.')}
+},true);
