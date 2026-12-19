@@ -104,11 +104,30 @@
  <div class="sub">Kendi yayın listenizi ekleyin. Uygulama içerik sağlamaz, yalnızca oynatıcıdır.</div>
  <div class="box">
   <div>
-   <div class="seg"><span class="btn f on" tabindex="0" data-a="type" data-t="m3u" onclick="window.stype='m3u';this.classList.add('on');this.nextElementSibling.classList.remove('on');document.getElementById('gm').style.display='block';document.getElementById('gx').style.display='none'">M3U bağlantısı</span><span class="btn f" tabindex="0" data-a="type" data-t="xt" onclick="window.stype='xt';this.classList.add('on');this.previousElementSibling.classList.remove('on');document.getElementById('gm').style.display='none';document.getElementById('gx').style.display='block';document.getElementById('gx').classList.remove('hide')">Xtream giriş</span></div>
-
-   <label>Liste adı</label><input  id="fn" class="f" placeholder="Ev listesi">
-   <div id="gm"><label>M3U adresi</label><input  id="fu" class="f" placeholder="http://..."></div>
-   <span class="btn f" tabindex="0" data-a="add" onclick="if(typeof addList==='function')addList()">Listeyi kaydet</span><span class="btn f" tabindex="0" data-a="qr" onclick="if(typeof openQr==='function')openQr()">Telefondan ekle (QR)</span>
+   
+<div class="seg">
+  <span id="btn-m3u" class="btn f on" tabindex="0" onclick="window.stype='m3u';this.classList.add('on');document.getElementById('btn-xt').classList.remove('on');document.getElementById('gm').style.setProperty('display','block','important');document.getElementById('gx').style.setProperty('display','none','important')">M3U bağlantısı</span>
+  <span id="btn-xt" class="btn f" tabindex="0" onclick="window.stype='xt';this.classList.add('on');document.getElementById('btn-m3u').classList.remove('on');document.getElementById('gm').style.setProperty('display','none','important');document.getElementById('gx').style.setProperty('display','block','important')">Xtream giriş</span>
+</div>
+<label>Liste adı</label>
+<input id="fn" class="f" placeholder="Ev listesi">
+<div id="gm">
+  <label>M3U adresi</label>
+  <input id="fu" class="f" placeholder="http://sunucu:port/get.php?...">
+</div>
+<div id="gx" style="display:none">
+  <label>Sunucu</label>
+  <input id="fh" class="f" placeholder="http://sunucu:port">
+  <label>Kullanıcı adı</label>
+  <input id="fx" class="f" placeholder="kullanici">
+  <label>Şifre</label>
+  <input id="fp" class="f" type="password" placeholder="••••••">
+</div>
+<div style="margin-top:1.2rem;display:flex;gap:.8rem;flex-wrap:wrap">
+  <span class="btn f" tabindex="0" onclick="saveMyList()">Listeyi kaydet</span>
+  <span class="btn f" tabindex="0" onclick="if(typeof openQr==='function')openQr()">Telefondan ekle (QR)</span>
+</div>
+<div id="st" style="margin-top:1rem;color:var(--ac);font-size:1.2rem"></div>
 
    <span class="btn f" tabindex="0" data-a="add">Listeyi kaydet</span><span class="btn f" tabindex="0" data-a="qr">Telefondan ekle (QR)</span>
    <div id="st" style="margin-top:1rem;color:var(--ac);font-size:1.2rem"></div>
