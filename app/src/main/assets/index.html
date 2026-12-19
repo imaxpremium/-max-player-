@@ -104,10 +104,12 @@
  <div class="sub">Kendi yayın listenizi ekleyin. Uygulama içerik sağlamaz, yalnızca oynatıcıdır.</div>
  <div class="box">
   <div>
-   <div class="seg"><span class="btn f on" tabindex="0" data-a="type" data-t="m3u">M3U bağlantısı</span><span class="btn f" tabindex="0" data-a="type" data-t="xt">Xtream giriş</span></div>
+   <div class="seg"><span class="btn f on" tabindex="0" data-a="type" data-t="m3u" onclick="window.stype='m3u';this.classList.add('on');this.nextElementSibling.classList.remove('on');document.getElementById('gm').style.display='block';document.getElementById('gx').style.display='none'">M3U bağlantısı</span><span class="btn f" tabindex="0" data-a="type" data-t="xt" onclick="window.stype='xt';this.classList.add('on');this.previousElementSibling.classList.remove('on');document.getElementById('gm').style.display='none';document.getElementById('gx').style.display='block';document.getElementById('gx').classList.remove('hide')">Xtream giriş</span></div>
+
    <label>Liste adı</label><input  id="fn" class="f" placeholder="Ev listesi">
    <div id="gm"><label>M3U adresi</label><input  id="fu" class="f" placeholder="http://..."></div>
-   <div id="gx" class="hide"><label>Sunucu</label><input  id="fh" class="f" placeholder="http://sunucu:port"><label>Kullanıcı adı</label><input  id="fx" class="f"><label>Şifre</label><input  id="fp" class="f" type="password"></div>
+   <span class="btn f" tabindex="0" data-a="add" onclick="if(typeof addList==='function')addList()">Listeyi kaydet</span><span class="btn f" tabindex="0" data-a="qr" onclick="if(typeof openQr==='function')openQr()">Telefondan ekle (QR)</span>
+
    <span class="btn f" tabindex="0" data-a="add">Listeyi kaydet</span><span class="btn f" tabindex="0" data-a="qr">Telefondan ekle (QR)</span>
    <div id="st" style="margin-top:1rem;color:var(--ac);font-size:1.2rem"></div>
   </div>
