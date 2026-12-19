@@ -977,3 +977,23 @@ function handleSetupTap(e){
 }
 document.addEventListener('touchend', handleSetupTap, {capture:true, passive:false});
 document.addEventListener('click', handleSetupTap, true);
+/* === Garantili Liste Kaydetme Fonksiyonu === */
+window.saveMyList = function() {
+  const isXt = document.getElementById('btn-xt').classList.contains('on');
+  const name = (document.getElementById('fn').value || '').trim() || 'Listem';
+  const l = { id: Date.now(), type: isXt ? 'xt' : 'm3u', name: name };
+  if (!isXt) {
+    l.url = (document.getElementById('fu').value || '').trim();
+    if (!l.url) return toast('Lütfen M3U adresini girin.');
+  } else {
+    l.host = (document.getElementById('fh').value || '').trim();
+    l.user = (document.getElementById('fx').value || '').trim();
+    l.pass = (document.getElementById('fp').value || '').trim();
+    if (!l.host || !l.user || !l.pass) return toast('Sunucu, kullanıcı adı ve şifre eksiksiz girilmelidir.');
+  }
+  S.lists.push(l);
+  save();
+  if (typeof renderSetup === 'function') renderSetup();
+  toast('Liste kaydedildi ve yükleniyor...');
+  if (typeof loadList === 'function') loadList(l);
+};
