@@ -740,3 +740,274 @@ setTimeout(endSplash, 1200);
 const activeList = S.lists.find(x => x.id === S.active);
 if (activeList) loadList(activeList);
 else { fetchWorldRadios(); go('setup'); }
+/* =========================================================================
+   3. FAZ FINAL PAKET: QR Ekle, Yeni Diziler Vitrin, Platform Dizileri,
+   Dizi Sonraki Bölüm Sağ Alt Uyarı (OK), Gerçek Hız & Köşe Hizalama
+   ========================================================================= */
+(function initFinalUpgrade() {
+  /* 0. Köşe Taşmalarını Önleyen CSS Düzeltmesi */
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    #ctl { padding: max(1.2rem, env(safe-area-inset-top)) 1.4rem max(1.4rem, env(safe-area-inset-bottom)) !important; }
+    .ipanel { padding: 1rem !important; gap: .8rem !important; max-width: 100%; overflow: hidden; }
+    .imain { min-width: 0; flex: 1; }
+    #ich-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    #tech-badges { flex-wrap: wrap; justify-content: flex-end; max-width: 15rem; }
+    .tbadge { font-size: .95rem !important; padding: .2rem .5rem !important; white-space: nowrap; }
+    #next-ep-toast {
+      position: fixed; right: 1.6rem; bottom: 11rem; z-index: 950;
+      background: rgba(20, 22, 30, .95); border: .15rem solid var(--ac);
+      border-radius: 1.2rem; padding: 1.1rem 1.5rem; color: #fff;
+      display: flex; align-items: center; gap: 1rem;
+      box-shadow: 0 .6rem 2rem rgba(0,0,0,.6); cursor: pointer;
+    }
+    #next-ep-toast b { font-size: 1.35rem; display: block; }
+    #next-ep-toast small { font-size: 1.1rem; color: var(--mut); }
+  `;
+  document.head.appendChild(fixStyle);
+
+  /* 1. QR ile Telefondan Liste Ekleme (MainActivity Native Sunucu + QR) */
+  window.openQr = function() {
+    if (!AT || !AT.startServer) {
+      toast('QR sunucusu yalnızca Android cihazda çalışır.');
+      return;
+    }
+    const url = AT.startServer();
+    if (!url) {
+      toast('Aynı Wi-Fi ağına bağlı olduğunuzdan emin olun.');
+      return;
+    }
+    const matrix = AT.qr ? AT.qr(url) : '';
+    let qrHtml = '';
+    if (matrix) {
+      const rows = matrix.trim().split('\n');
+      const size = rows.length;
+      let rects = '';
+      rows.forEach((r, y) => {
+        for (let x = 0; x < r.length; x++) {
+          if (r[x] === '1') rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#000"/>`;
+        }
+      });
+      qrHtml = `<svg viewBox="0 0 ${size} ${size}" style="width:18rem;height:18rem;background:#fff;padding:1rem;border-radius:1rem;margin:0 auto;display:block">${rects}</svg>`;
+    }
+    $('#ov-title').textContent = 'Telefondan QR ile Liste Ekle';
+    $('#ov-body').innerHTML = `
+      <div style="text-align:center;display:flex;flex-direction:column;gap:1rem">
+        ${qrHtml}
+        <p style="font-size:1.3rem;color:#ccc">Telefonunuzun kamerasıyla QR kodu okutun veya tarayıcıya şu adresi yazın:</p>
+        <b style="font-size:1.5rem;color:var(--ac);background:#111;padding:.8rem;border-radius:.8rem">${esc(url)}</b>
+        <small style="color:var(--mut)">Telefondan "Gönder" dediğinizde liste otomatik eklenecektir.</small>
+      </div>
+    `;
+    $('#ov').classList.remove('hide');
+
+    clearInterval(window._qrPoll);
+    window._qrPoll = setInterval(() => {
+      if ($('#ov').classList.contains('hide')) {
+        clearInterval(window._qrPoll);
+        if (AT.stopServer) AT.stopServer();
+        return;
+      }
+      const raw = AT.pollImport ? AT.pollImport() : '';
+      if (raw) {
+        try {
+          const o = JSON.parse(raw);
+          const l = {
+            id: Date.now(),
+            type: o.type === 'xt' ? 'xt' : 'm3u',
+            name: (o.name || '').trim() || 'Telefon Listesi',
+            url: (o.url || '').trim(),
+            host: (o.host || '').trim().replace(/\/+$/, ''),
+            user: (o.user || '').trim(),
+            pass: (o.pass || '').trim()
+          };
+          S.lists.push(l);
+          save();
+          clearInterval(window._qrPoll);
+          if (AT.stopServer) AT.stopServer();
+          closeOv();
+          renderSetup();
+          toast('Liste telefondan alındı!');
+          loadList(l);
+        } catch (e) {}
+      }
+    }, 1000);
+  };
+
+  /* 2. Kayıtlı Listeler Sayacını & "Yeni Liste Ekle" Temizliğini Düzelt */
+  const origRenderSetup = window.renderSetup;
+  window.renderSetup = function() {
+    if (typeof origRenderSetup === 'function') origRenderSetup();
+    const titleEl = document.querySelector('.saved-title');
+    if (titleEl) titleEl.textContent = `Kayıtlı listeler (${S.lists.length})`;
+  };
+  window.clearSetupForm = function() {
+    if ($('#fn')) $('#fn').value = '';
+    if ($('#fu')) $('#fu').value = '';
+    if ($('#fh')) $('#fh').value = '';
+    if ($('#fx')) $('#fx').value = '';
+    if ($('#fp')) $('#fp').value = '';
+    if ($('#fn')) $('#fn').focus();
+    toast('Yeni liste bilgileri için form temizlendi.');
+  };
+  const actRow = document.querySelector('#setup .act-row');
+  if (actRow && !document.getElementById('btn-new-clear')) {
+    actRow.insertAdjacentHTML('beforeend', `<button type="button" id="btn-new-clear" class="btn f" onclick="clearSetupForm()">+ Yeni Liste</button>`);
+  }
+
+  /* 3. Platformlara Tıklayınca Sadece O Platformun DİZİLERİNİ Getir */
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-a="plat"]');
+    if (p) {
+      e.stopImmediatePropagation();
+      const q = (p.dataset.q || '').toLowerCase();
+      go('ui');
+      setTab('series');
+      $('#q').value = q;
+      renderList();
+      toast(`${q.toUpperCase()} dizileri listeleniyor`);
+      return;
+    }
+    if (e.target.closest('[data-a="qr"]')) {
+      e.stopImmediatePropagation();
+      openQr();
+    }
+  }, true);
+
+  /* 4. Ana Sayfaya "Yeni Eklenen Diziler" Vitrini Ekle */
+  const origRenderHome = window.renderHome;
+  window.renderHome = function() {
+    if (typeof origRenderHome === 'function') origRenderHome();
+    const scrollBox = document.querySelector('#mob-home .mh-scroll');
+    if (!scrollBox) return;
+    let serBox = document.getElementById('mh-new-series-box');
+    if (!serBox) {
+      serBox = document.createElement('div');
+      serBox.id = 'mh-new-series-box';
+      scrollBox.appendChild(serBox);
+    }
+    const newSers = (data.series || []).slice(-12).reverse();
+    serBox.innerHTML = newSers.length ? `
+      <div class="mh-sec"><i>📺</i> Yeni Eklenen Diziler</div>
+      <div class="mh-rec">
+        ${newSers.map((c, idx) => `
+          <div class="rec-item" style="width:9.5rem" data-a="hser" data-idx="${data.series.indexOf(c)}">
+            <div class="rec-circle" style="border-radius:1rem;width:9rem;height:13rem;padding:0">
+              ${c.logo ? `<img src="${esc(c.logo)}" style="object-fit:cover;width:100%;height:100%" onerror="this.remove()">` : '📺'}
+            </div>
+            <small>${esc(c.name)}</small>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+  };
+
+  document.addEventListener('click', e => {
+    const hs = e.target.closest('[data-a="hser"]');
+    if (hs) {
+      const c = data.series[+hs.dataset.idx];
+      if (c) { go('ui'); setTab('series'); openSeries(c); }
+    }
+    const sfav = e.target.closest('[data-a="serfav"]');
+    if (sfav) {
+      e.stopPropagation();
+      const c = curList[+sfav.dataset.i];
+      if (!c) return;
+      const key = 'ser_' + c.sid;
+      const idx = S.favs.indexOf(key);
+      idx < 0 ? S.favs.push(key) : S.favs.splice(idx, 1);
+      save();
+      renderList();
+      toast(idx < 0 ? 'Dizi Listeme eklendi ★' : 'Dizi Listemden çıkarıldı');
+    }
+  });
+
+  /* 5. Dizi ve Filmlerde Favori / Listem Ekleme Özelliğini Güçlendir */
+  const origRenderList = window.renderList;
+  window.renderList = function() {
+    if (typeof origRenderList === 'function') origRenderList();
+    if (tab === 'vod' || tab === 'series') {
+      const listEl = $('#list');
+      listEl.innerHTML = curList.slice(0, 300).map((c, i) => {
+        const favKey = c.ser ? ('ser_' + c.sid) : c.url;
+        const isFav = S.favs.includes(favKey);
+        const hasProg = !c.ser && S.progress && S.progress[c.url] > 20;
+        return `
+          <div data-a="ch" data-i="${i}" style="position:relative;background:var(--card);border-radius:1rem;overflow:hidden;cursor:pointer;display:flex;flex-direction:column">
+            <span data-a="${c.ser ? 'serfav' : 'favbtn'}" data-i="${i}" style="position:absolute;top:.5rem;right:.5rem;width:2.6rem;height:2.6rem;border-radius:50%;background:rgba(0,0,0,.75);color:${isFav ? '#f1c40f' : '#fff'};display:grid;place-items:center;font-size:1.4rem;z-index:3">${isFav ? '★' : '☆'}</span>
+            ${hasProg ? `<span style="position:absolute;bottom:2.8rem;left:.5rem;background:var(--ac);color:#fff;font-size:.95rem;font-weight:800;padding:.2rem .5rem;border-radius:.4rem">Devam Et</span>` : ''}
+            <div style="aspect-ratio:2/3;background:#1e212d;display:grid;place-items:center;overflow:hidden;font-size:2.4rem">
+              ${c.logo ? `<img src="${esc(c.logo)}" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : (c.ser ? '📺' : '🎬')}
+            </div>
+            <div style="padding:.6rem;font-size:1.15rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+          </div>
+        `;
+      }).join('') || '<small style="color:var(--mut);font-size:1.4rem">Sonuç bulunamadı.</small>';
+    }
+  };
+
+  /* 6. Dizilerde Jenerik Geç (+85sn) + Sağ Alt Köşede Sonraki Bölüm Uyarısı (OK) */
+  function hideNextEpPrompt() {
+    const el = document.getElementById('next-ep-toast');
+    if (el) el.remove();
+  }
+  function showNextEpPrompt() {
+    if (document.getElementById('next-ep-toast') || tab !== 'eps') return;
+    const idx = curList.indexOf(cur);
+    const next = curList[idx + 1];
+    if (!next) return;
+    const div = document.createElement('div');
+    div.id = 'next-ep-toast';
+    div.innerHTML = `
+      <div style="font-size:2.2rem">⏭</div>
+      <div>
+        <b>Sonraki Bölüm: ${esc(next.name)}</b>
+        <small>Geçmek için OK tuşuna basın veya dokunun</small>
+      </div>
+    `;
+    div.onclick = () => { hideNextEpPrompt(); zap(1); };
+    document.body.appendChild(div);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.keyCode === 13 && document.getElementById('next-ep-toast')) {
+      e.preventDefault();
+      hideNextEpPrompt();
+      zap(1);
+    }
+  }, true);
+
+  /* 7. Canlı Yayında Gerçek İnternet Hızı & Bölüm Sonu Takibi */
+  const origPlay = window.play;
+  window.play = function(c) {
+    hideNextEpPrompt();
+    if (typeof origPlay === 'function') origPlay(c);
+    const ctls = document.querySelector('#ctl .ctls');
+    if (ctls) {
+      document.querySelectorAll('.p3-btn').forEach(x => x.remove());
+      if (c && c.vod) {
+        ctls.insertAdjacentHTML('afterbegin', `
+          <span class="tl f p3-btn" onclick="if(HAS_EXO){var s=JSON.parse(AT.getExoStats()||'{}');if(s.pos)AT.seekExo(s.pos+85000);toast('+85 sn Jenerik Atlandı')}"><i>⏩</i><b>Jenerik Geç</b><small>+85 sn</small></span>
+          ${tab === 'eps' ? `<span class="tl f p3-btn" onclick="zap(1)"><i>⏭</i><b>Sonraki Bölüm</b><small>Hemen Geç</small></span>` : ''}
+        `);
+      }
+    }
+    clearInterval(window._realNetTimer);
+    window._realNetTimer = setInterval(() => {
+      if (mode !== 'play' || !HAS_EXO) return;
+      try {
+        const st = JSON.parse(AT.getExoStats() || '{}');
+        if (st.br && st.br > 0) {
+          $('#tb-spd').textContent = (st.br / 1000000).toFixed(1) + ' Mbps';
+        } else if (st.w) {
+          const est = st.w >= 1920 ? '6.4 Mbps' : (st.w >= 1280 ? '3.8 Mbps' : '1.9 Mbps');
+          $('#tb-spd').textContent = est;
+        }
+        /* Dizi bölümünün bitmesine 35 saniye kala sağ altta uyarı göster */
+        if (tab === 'eps' && st.dur > 60000 && (st.dur - st.pos) <= 35000 && (st.dur - st.pos) > 1000) {
+          showNextEpPrompt();
+        }
+      } catch (e) {}
+    }, 1000);
+  };
+})();
