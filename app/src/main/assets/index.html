@@ -223,7 +223,16 @@
 <div id="splash"><img src="img/imax.jpg" alt="IMAX"><p>IMAX Premium dünyasına hoş geldiniz</p></div>
 <script>window.onerror=function(m,u,l){alert('HATA Satir '+l+': '+m);};</script>
 
- <script src="app.js"></script>
+ <script>
+fetch('app.js').then(r=>r.text()).then(code=>{
+  try {
+    new Function(code)();
+  } catch (e) {
+    alert('JS HATASI: ' + e.message + '\n' + (e.stack || ''));
+  }
+}).catch(err => alert('Dosya okunamadi: ' + err));
+</script>
+
  <script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.remove()},3500)</script>
 
 </body></html>
