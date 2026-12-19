@@ -240,3 +240,17 @@ body.mob #top { z-index: 999 !important; pointer-events: auto !important; }
 #splash.hide, #bd.hide, .hide { display: none !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }
 #setup { position: fixed !important; inset: 0 !important; z-index: 9999 !important; pointer-events: auto !important; overflow-y: auto !important; }
 #setup * { pointer-events: auto !important; }
+.hide, #num.hide, #toast.hide, #top.hide, #bd.hide, #splash.hide {
+  display: none !important;
+  pointer-events: none !important;
+}
+#setup:not(.hide) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+  overflow-y: auto !important;
+}
+#setup * {
+  pointer-events: auto !important;
+}
