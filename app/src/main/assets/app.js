@@ -937,13 +937,18 @@ if(last)loadList(last);else{boot=false;go('setup')}
 function startEdit(i){if(!i)return;i.removeAttribute('readonly');i.readOnly=false;i.focus()}
 setInterval(()=>{document.querySelectorAll('input[readonly]').forEach(x=>{x.removeAttribute('readonly');x.readOnly=false})},400);
 
-document.addEventListener('click',e=>{
+/* === Liste Ekleme & Sanal Klavye Kesin Düzeltme === */
+function startEdit(i){if(!i)return;i.removeAttribute('readonly');i.readOnly=false;i.focus()}
+setInterval(()=>{document.querySelectorAll('input[readonly]').forEach(x=>{x.removeAttribute('readonly');x.readOnly=false})},400);
+
+function handleSetupTap(e){
   const inp=e.target.closest('input');
   if(inp){inp.removeAttribute('readonly');inp.readOnly=false;inp.focus();return}
   const t=e.target.closest('[data-a]')||e.target.closest('.seg span, .seg button, .btn');
   if(!t)return;
   const a=t.dataset.a||'';
   if(a==='type'||t.textContent.includes('Xtream')||t.textContent.includes('M3U')){
+    e.preventDefault();
     const isXt=t.dataset.t==='xt'||t.textContent.includes('Xtream');
     stype=isXt?'xt':'m3u';
     document.querySelectorAll('.seg span, .seg button').forEach(b=>b.classList.toggle('on',b===t));
@@ -951,8 +956,10 @@ document.addEventListener('click',e=>{
     if(gm)gm.classList.toggle('hide',isXt);
     if(gx)gx.classList.toggle('hide',!isXt);
   }
-  else if(a==='add'||t.textContent.includes('kaydet')){if(typeof addList==='function')addList()}
-  else if(a==='qr'||t.textContent.includes('QR')){if(typeof openQr==='function')openQr()}
+  else if(a==='add'||t.textContent.includes('kaydet')){e.preventDefault();if(typeof addList==='function')addList()}
+  else if(a==='qr'||t.textContent.includes('QR')){e.preventDefault();if(typeof openQr==='function')openQr()}
   else if(a==='open'){if(typeof loadList==='function')loadList(S.lists[+t.dataset.i])}
   else if(a==='del'){S.lists.splice(+t.dataset.i,1);save();if(typeof renderSetup==='function')renderSetup()}
-},true);
+}
+document.addEventListener('touchend',handleSetupTap,{capture:true,passive:false});
+document.addEventListener('click',handleSetupTap,true);
