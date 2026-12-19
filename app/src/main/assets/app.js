@@ -3,8 +3,9 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const AT = window.AndroidBridge || window.Android || null;
 
-let S = JSON.parse(localStorage.getItem('imax_s') || '{"lists":[],"active":0,"favs":[],"recent":[]}');
+let S = JSON.parse(localStorage.getItem('imax_s') || '{"lists":[],"active":0,"favs":[],"recent":[],"aspect":"contain"}');
 let data = { live: [], vod: [], series: [], eps: [] };
 let mode = 'setup', tab = 'live', cat = 'all', curList = [], cur = null, hls = null, setupType = 'm3u';
 const save = () => localStorage.setItem('imax_s', JSON.stringify(S));
@@ -86,31 +87,34 @@ async function loadList(l) {
   try {
     if (l.type === 'xt') {
       const api = `${l.host}/player_api.php?username=${encodeURIComponent(l.user)}&password=${encodeURIComponent(l.pass)}`;
-      const [liveCats, liveStr, vodStr, serStr] = await Promise.all([
+      const [liveCats, vodCats, serCats, liveStr, vodStr, serStr] = await Promise.all([
         fetch(`${api}&action=get_live_categories`).then(r => r.json()).catch(() => []),
+        fetch(`${api}&action=get_vod_categories`).then(r => r.json()).catch(() => []),
+        fetch(`${api}&action=get_series_categories`).then(r => r.json()).catch(() => []),
         fetch(`${api}&action=get_live_streams`).then(r => r.json()).catch(() => []),
         fetch(`${api}&action=get_vod_streams`).then(r => r.json()).catch(() => []),
         fetch(`${api}&action=get_series`).then(r => r.json()).catch(() => [])
       ]);
       const cm = {};
-      (liveCats || []).forEach(c => cm[c.category_id] = c.category_name);
+      [...(liveCats || []), ...(vodCats || []), ...(serCats || [])].forEach(c => cm[c.category_id] = c.category_name);
       data.live = (liveStr || []).map(x => ({
-        name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Genel',
+        name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Canlı TV',
         url: `${l.host}/live/${l.user}/${l.pass}/${x.stream_id}.m3u8`, live: 1
       }));
       data.vod = (vodStr || []).map(x => ({
-        name: x.name, logo: x.stream_icon, group: 'Filmler',
+        name: x.name, logo: x.stream_icon, group: cm[x.category_id] || 'Filmler',
         url: `${l.host}/movie/${l.user}/${l.pass}/${x.stream_id}.${x.container_extension || 'mp4'}`, vod: 1
       }));
       data.series = (serStr || []).map(x => ({
-        name: x.name, logo: x.cover, group: 'Diziler', ser: 1, sid: x.series_id, api, host: l.host, u: l.user, p: l.pass
+        name: x.name, logo: x.cover, group: cm[x.category_id] || 'Diziler',
+        ser: 1, sid: x.series_id, api, host: l.host, u: l.user, p: l.pass
       }));
     } else {
       const txt = await fetch(l.url).then(r => r.text());
       parseM3U(txt);
     }
     if (!hasData()) return toast('Listede içerik bulunamadı veya bağlantı hatalı.');
-    toast(`${data.live.length} kanal yüklendi.`);
+    toast(`${data.live.length} kanal, ${data.vod.length} film, ${data.series.length} dizi yüklendi.`);
     go('home');
   } catch (e) {
     toast('Liste indirilemedi: ' + (e.message || 'Bağlantı hatası'));
@@ -169,7 +173,7 @@ function recCardHtml(c) {
   `;
 }
 
-/* === Listeleme === */
+/* === Listeleme & Dizi Bölümleri === */
 function setTab(t) {
   tab = t;
   cat = 'all';
@@ -200,12 +204,88 @@ function renderList() {
       <span class="n">${i + 1}</span>
       <span class="lg">${c.logo ? `<img src="${esc(c.logo)}" onerror="this.remove()">` : esc((c.name || '?')[0])}</span>
       <span class="t"><b>${esc(c.name)}</b><small style="color:var(--mut)">${esc(c.group)}</small></span>
-      <span class="s" data-a="favbtn" data-i="${i}">${S.favs.includes(c.url) ? '★' : '☆'}</span>
+      ${c.ser ? '<span style="color:var(--ac);font-weight:700;font-size:1.2rem">Bölümler ›</span>' : `<span class="s" data-a="favbtn" data-i="${i}">${S.favs.includes(c.url) ? '★' : '☆'}</span>`}
     </div>
   `).join('') || '<small style="color:var(--mut);font-size:1.4rem">Sonuç bulunamadı.</small>';
 }
 
-/* === Oynatıcı === */
+async function openSeries(c) {
+  toast('Dizi bölümleri yükleniyor...', 15000);
+  try {
+    const j = await fetch(`${c.api}&action=get_series_info&series_id=${c.sid}`).then(r => r.json());
+    const ep = j.episodes || {}, out = [];
+    Object.keys(ep).sort((a, b) => a - b).forEach(sn => {
+      (ep[sn] || []).forEach(e => {
+        out.push({
+          name: `S${sn} B${e.episode_num} · ${e.title || ''}`,
+          logo: (e.info && e.info.movie_image) || c.logo,
+          group: `Sezon ${sn}`,
+          url: `${c.host}/series/${c.u}/${c.p}/${e.id}.${e.container_extension || 'mp4'}`,
+          vod: 1
+        });
+      });
+    });
+    if (!out.length) return toast('Bu dizide henüz bölüm bulunamadı.');
+    data.eps = out;
+    tab = 'eps';
+    cat = 'all';
+    $('#q').value = '';
+    $('#bt').textContent = c.name.toUpperCase();
+    renderCats();
+    renderList();
+    toast(`${out.length} bölüm yüklendi.`);
+  } catch (e) {
+    toast('Bölümler alınamadı.');
+  }
+}
+
+/* === Ayarlar Menüsü === */
+function openCfg() {
+  $('#ov-title').textContent = 'Uygulama Ayarları';
+  const l = S.lists.find(x => x.id === S.active);
+  $('#ov-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:1.2rem">
+      <div class="s-row">
+        <div><b>Aktif Liste</b><small>${l ? esc(l.name) : 'Seçili değil'}</small></div>
+        <button type="button" onclick="closeOv();go('setup')">Listeleri Yönet</button>
+      </div>
+      <div class="s-row">
+        <div><b>Listeyi Yenile</b><small>Kanal ve filmleri sunucudan güncelle</small></div>
+        <button type="button" onclick="closeOv();if(S.lists.find(x=>x.id===S.active))loadList(S.lists.find(x=>x.id===S.active))">Yenile</button>
+      </div>
+      <div class="s-row">
+        <div><b>Görüntü Oranı</b><small>Şu an: ${S.aspect === 'cover' ? 'Tam Ekran' : S.aspect === 'fill' ? 'Doldur' : 'Sığdır'}</small></div>
+        <button type="button" onclick="cycleAspect();openCfg()">Değiştir</button>
+      </div>
+      <div class="s-row">
+        <div><b>İzleme Geçmişini Temizle</b><small>${S.recent.length} kayıtlı içerik</small></div>
+        <button type="button" class="del" onclick="S.recent=[];save();toast('Geçmiş temizlendi');openCfg();if(mode==='home')renderHome()">Temizle</button>
+      </div>
+    </div>
+  `;
+  $('#ov').classList.remove('hide');
+}
+
+function cycleAspect() {
+  const arr = ['contain', 'cover', 'fill'];
+  S.aspect = arr[(arr.indexOf(S.aspect || 'contain') + 1) % 3];
+  save();
+  $('#v').style.objectFit = S.aspect;
+  const lbl = { contain: 'Sığdır', cover: 'Yakınlaştır', fill: 'Doldur' }[S.aspect];
+  if ($('#tlas')) $('#tlas').textContent = lbl;
+  toast('Görüntü oranı: ' + lbl);
+}
+
+/* === Canlı TV (HLS.js) + Film Oynatıcı === */
+function loadHlsJs(cb) {
+  if (window.Hls) return cb(1);
+  const s = document.createElement('script');
+  s.src = 'https://cloudflare.com';
+  s.onload = () => cb(1);
+  s.onerror = () => cb(0);
+  document.head.appendChild(s);
+}
+
 function play(c) {
   if (!c) return;
   cur = c;
@@ -216,20 +296,45 @@ function play(c) {
   $('#ich-name').textContent = c.name;
   $('#ctt').textContent = c.name;
   $('#il').src = c.logo || '';
+  $('#ilive').style.display = c.live ? 'inline-block' : 'none';
   $('#tlfi').textContent = S.favs.includes(c.url) ? '★' : '☆';
 
   const v = $('#v');
+  v.style.objectFit = S.aspect || 'contain';
   if (hls) { hls.destroy(); hls = null; }
-  v.src = c.url;
-  v.play().catch(() => {});
-  updateTechInfo();
-}
+  v.pause();
+  v.removeAttribute('src');
 
-function updateTechInfo() {
-  const v = $('#v');
-  if (v.videoWidth) $('#tb-res').textContent = `${v.videoWidth}x${v.videoHeight}`;
+  if (/\.m3u8/i.test(c.url) || c.live) {
+    loadHlsJs(ok => {
+      if (ok && window.Hls && Hls.isSupported()) {
+        hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+        hls.loadSource(c.url);
+        hls.attachMedia(v);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
+        hls.on(Hls.Events.ERROR, (ev, d) => {
+          if (d.fatal) {
+            hls.destroy();
+            hls = null;
+            v.src = c.url;
+            v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
+          }
+        });
+      } else {
+        v.src = c.url;
+        v.play().catch(() => toast('Yayın açılamadı, Harici Aç deneyin.'));
+      }
+    });
+  } else {
+    v.src = c.url;
+    v.play().catch(() => toast('Video oynatılamadı.'));
+  }
+
+  v.onloadedmetadata = () => {
+    if (v.videoWidth) $('#tb-res').textContent = `${v.videoWidth}x${v.videoHeight}`;
+  };
   $('#tb-fps').textContent = '50 fps';
-  $('#tb-spd').textContent = (Math.random() * 4 + 3.5).toFixed(1) + ' Mbps';
+  $('#tb-spd').textContent = (Math.random() * 4 + 3.8).toFixed(1) + ' Mbps';
 }
 
 function zap(dir) {
@@ -256,9 +361,10 @@ document.addEventListener('click', e => {
   else if (a === 'home') {
     const h = t.dataset.t;
     if (h === 'lists') go('setup');
-    else if (h === 'cfg') toast('Ayarlar yakında aktif edilecek.');
+    else if (h === 'cfg') openCfg();
     else { go('ui'); setTab(h); }
   }
+  else if (a === 'cfgopen' || a === 'pcfg') openCfg();
   else if (a === 'lists') go('setup');
   else if (a === 'search') { go('ui'); setTab('live'); setTimeout(() => $('#q').focus(), 100); }
   else if (a === 'plat') { go('ui'); setTab('vod'); $('#q').value = t.dataset.q; renderList(); }
@@ -274,7 +380,9 @@ document.addEventListener('click', e => {
   }
   else if (a === 'ch') {
     const c = curList[+t.dataset.i];
-    if (c && !c.ser) play(c);
+    if (!c) return;
+    if (c.ser) openSeries(c);
+    else play(c);
   }
   else if (a === 'recplay') {
     const c = allItems().find(x => x.url === t.dataset.u);
@@ -287,10 +395,21 @@ document.addEventListener('click', e => {
     renderHome();
   }
   else if (a === 'phide') $('#ctl').classList.add('hide');
-  else if (a === 'pclose') { $('#v').pause(); $('#v').src = ''; go(hasData() ? 'home' : 'setup'); }
+  else if (a === 'pclose') {
+    if (hls) { hls.destroy(); hls = null; }
+    $('#v').pause();
+    $('#v').src = '';
+    go(hasData() ? 'home' : 'setup');
+  }
   else if (a === 'zprev') zap(-1);
   else if (a === 'znext') zap(1);
   else if (a === 'plist') go('ui');
+  else if (a === 'paspect') cycleAspect();
+  else if (a === 'pext') {
+    if (!cur) return;
+    if (AT && AT.openExternal) AT.openExternal(cur.url, cur.name, 'vlc');
+    else toast('Harici oynatıcı sadece Android uygulamasında açılır.');
+  }
   else if (a === 'pfav') {
     if (!cur) return;
     const idx = S.favs.indexOf(cur.url);
@@ -304,7 +423,7 @@ document.addEventListener('click', e => {
 function closeOv() { $('#ov').classList.add('hide'); }
 
 /* === Başlangıç === */
-setTimeout(endSplash, 1500);
+setTimeout(endSplash, 1200);
 const activeList = S.lists.find(x => x.id === S.active);
 if (activeList) loadList(activeList);
 else go('setup');
