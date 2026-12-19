@@ -203,3 +203,44 @@ input { width: 100%; background: var(--card); border: .15rem solid rgba(255,255,
 .ov-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; font-size: 1.65rem; }
 #ov-body { overflow-y: auto; font-size: 1.35rem; line-height: 1.5; }
 #toast { position: fixed; bottom: 8rem; left: 50%; transform: translateX(-50%); background: #222532; color: #fff; padding: .9rem 1.6rem; border-radius: 2rem; font-size: 1.3rem; z-index: 9999; white-space: nowrap; }
+/* === ANA SAYFA KOMPAKT KARTLAR & BİLGİ BARI KAYDIRMA DÜZELTMESİ === */
+.nh-head { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.4rem; }
+.nh-user { display: flex; align-items: center; gap: 1rem; cursor: pointer; }
+.nh-av { width: 3.8rem; height: 3.8rem; border-radius: 50%; background: var(--card); border: .1rem solid rgba(255,255,255,.15); display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; }
+.nh-user small { display: block; font-size: 1.1rem; color: var(--mut); }
+.nh-user b { font-size: 1.5rem; }
+.nh-acts { display: flex; gap: .8rem; }
+.nh-ibtn { width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 1.4rem; cursor: pointer; }
+
+.nh-sec-row { display: flex; justify-content: space-between; align-items: center; padding: 1.4rem 1.4rem .7rem; }
+.nh-sec-title { display: flex; align-items: center; gap: .6rem; font-size: 1.55rem; }
+.live-dot { color: var(--ac); font-size: 1.2rem; font-weight: 700; }
+.nh-more { font-size: 1.2rem; color: var(--mut); cursor: pointer; }
+#home .h-row { display: flex !important; gap: .9rem !important; overflow-x: auto !important; padding: 0 1.4rem .6rem !important; scrollbar-width: none; }
+#home .h-row::-webkit-scrollbar { display: none; }
+
+/* Maç Kartları */
+.nh-match-card { flex: none; width: 17.5rem; background: var(--card); border-radius: 1.1rem; padding: .9rem 1rem; border: .1rem solid rgba(255,255,255,.07); display: flex; flex-direction: column; gap: .45rem; cursor: pointer; }
+.nh-m-top { display: flex; justify-content: space-between; align-items: center; font-size: 1.05rem; color: var(--mut); }
+.nh-m-time { font-weight: 800; color: #fff; }
+.nh-m-time.live { color: var(--ac); }
+.nh-match-card b { font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nh-m-ch { font-size: 1.05rem; color: #b8bece; background: rgba(255,255,255,.06); padding: .25rem .6rem; border-radius: .5rem; align-self: flex-start; }
+
+/* Kanal Kartları (Küçük Kare Kutu) */
+.nh-ch-card { flex: none; width: 8.6rem !important; text-align: center; position: relative; cursor: pointer; }
+.nh-ch-logo { width: 8.6rem !important; height: 7.6rem !important; border-radius: 1.1rem; background: var(--card); border: .1rem solid rgba(255,255,255,.08); display: grid; place-items: center; padding: .8rem; overflow: hidden; font-size: 1.8rem; font-weight: 800; }
+.nh-ch-logo img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+.nh-ch-card small { display: block; margin-top: .4rem; font-size: 1.05rem; color: #d0d4e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Film & Dizi Poster Kartları (Kompakt Boyut) */
+.nh-poster-card { flex: none; width: 9.8rem !important; position: relative; cursor: pointer; }
+.nh-poster-box { width: 9.8rem !important; height: 14.2rem !important; border-radius: 1rem; background: var(--card); border: .1rem solid rgba(255,255,255,.08); overflow: hidden; position: relative; display: grid; place-items: center; font-size: 2rem; }
+.nh-poster-box img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.nh-folder, .nh-tag { position: absolute; bottom: .4rem; left: .35rem; right: .35rem; background: rgba(12,13,17,.88); color: #fff; font-size: .9rem; font-weight: 700; padding: .2rem .4rem; border-radius: .4rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nh-poster-card small { display: block; margin-top: .4rem; font-size: 1.1rem; color: #d8dce8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bilgi Barı Açıkken Bile Ekranda Kaydırma Yapılabilsin */
+#ctl { pointer-events: none !important; }
+#ctl #ptop, #ctl #touch-zap, #ctl .ipanel, #ctl .ctls { pointer-events: auto !important; }
+#gesture-hud { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(15,17,24,.9); border: .15rem solid var(--ac); color: #fff; padding: 1rem 1.8rem; border-radius: 1.4rem; font-size: 1.6rem; font-weight: 800; z-index: 999; pointer-events: none; }
