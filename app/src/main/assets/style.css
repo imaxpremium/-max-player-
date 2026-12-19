@@ -236,3 +236,7 @@ body.mob #top { z-index: 999 !important; pointer-events: auto !important; }
 .hide { display: none !important; pointer-events: none !important; }
 #setup:not(.hide) { position: relative; z-index: 200 !important; pointer-events: auto !important; }
 #setup * { pointer-events: auto; }
+/* Görünmez Katman Kilidini Kesin Kaldır */
+#splash.hide, #bd.hide, .hide { display: none !important; pointer-events: none !important; width: 0 !important; height: 0 !important; }
+#setup { position: fixed !important; inset: 0 !important; z-index: 9999 !important; pointer-events: auto !important; overflow-y: auto !important; }
+#setup * { pointer-events: auto !important; }
