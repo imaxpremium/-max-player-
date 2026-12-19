@@ -17,6 +17,11 @@
 <!-- Oynatıcı Ekranı -->
 <div id="play" class="hide">
   <video id="v" playsinline webkit-playsinline></video>
+  <div id="radio-art" class="hide" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;background:radial-gradient(circle,#1e2230 0%,#090a0d 80%);pointer-events:none">
+    <div style="width:11rem;height:11rem;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:4.4rem;box-shadow:0 0 3rem rgba(229,45,39,.5)">📻</div>
+    <b id="rad-title" style="font-size:2.2rem">Radyo Çalıyor</b>
+    <small style="color:var(--mut);font-size:1.3rem">Canlı İnternet Radyosu</small>
+  </div>
   <div id="spin" class="hide"></div>
   <div id="num" class="hide"></div>
 
@@ -28,8 +33,8 @@
     </div>
 
     <div id="touch-zap">
-      <span class="tz-btn f" tabindex="0" data-a="zprev">‹ Önceki Kanal</span>
-      <span class="tz-btn f" tabindex="0" data-a="znext">Sonraki Kanal ›</span>
+      <span class="tz-btn f" tabindex="0" data-a="zprev">‹ Önceki</span>
+      <span class="tz-btn f" tabindex="0" data-a="znext">Sonraki ›</span>
     </div>
 
     <div class="ipanel">
@@ -59,11 +64,10 @@
     </div>
 
     <div class="ctls">
-      <span class="tl f" tabindex="0" data-a="zprev"><i>‹</i><b>Önceki Kanal</b><small>Kanal -1</small></span>
-      <span class="tl f" tabindex="0" data-a="znext"><i>›</i><b>Sonraki Kanal</b><small>Kanal +1</small></span>
-      <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Kanal listesi</b><small>Gezin</small></span>
-      <span class="tl f" tabindex="0" data-a="pepg"><i>▤</i><b>Program rehberi</b><small>Şimdi / sonra</small></span>
-      <span class="tl f" tabindex="0" data-a="paspect"><i>◰</i><b>Görüntü oranı</b><small id="tlas">Sığdır</small></span>
+      <span class="tl f" tabindex="0" data-a="zprev"><i>‹</i><b>Önceki</b><small>Kanal -1</small></span>
+      <span class="tl f" tabindex="0" data-a="znext"><i>›</i><b>Sonraki</b><small>Kanal +1</small></span>
+      <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Liste</b><small>Gezin</small></span>
+      <span class="tl f" tabindex="0" data-a="paspect"><i>◰</i><b>Oran</b><small id="tlas">Sığdır</small></span>
       <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs">Ekle</small></span>
       <span class="tl f" tabindex="0" data-a="pext"><i>↗</i><b>Harici aç</b><small>VLC / MX</small></span>
       <span class="tl f" tabindex="0" data-a="pcfg"><i>⚙</i><b>Ayarlar</b><small>Uygula</small></span>
@@ -71,14 +75,16 @@
   </div>
 </div>
 
-<!-- Alt Gezinti Çubuğu -->
+<!-- Alt Gezinti Çubuğu (7 Sekme) -->
 <div id="top" class="hide">
-  <div class="pill">
+  <div class="pill" style="overflow-x:auto;justify-content:space-between;padding:0 .4rem">
     <span class="tab f on" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
-    <span class="tab f" data-a="tab" data-t="live"><i>◉</i><span>Canlı TV</span></span>
-    <span class="tab f" data-a="tab" data-t="vod"><i>▶</i><span>Filmler</span></span>
-    <span class="tab f" data-a="tab" data-t="series"><i>❖</i><span>Diziler</span></span>
-    <span class="tab f" data-a="tab" data-t="fav"><i>★</i><span>Favoriler</span></span>
+    <span class="tab f" data-a="tab" data-t="live"><i>◉</i><span>Canlı</span></span>
+    <span class="tab f" data-a="tab" data-t="sport"><i>⚽</i><span>Spor</span></span>
+    <span class="tab f" data-a="tab" data-t="vod"><i>▶</i><span>Film</span></span>
+    <span class="tab f" data-a="tab" data-t="series"><i>❖</i><span>Dizi</span></span>
+    <span class="tab f" data-a="tab" data-t="radio"><i>📻</i><span>Radyo</span></span>
+    <span class="tab f" data-a="tab" data-t="fav"><i>★</i><span>Favori</span></span>
   </div>
 </div>
 
@@ -111,14 +117,14 @@
   </div>
 </div>
 
-<!-- Kanal / Film / Dizi Listesi -->
+<!-- Kanal / Spor / Film / Dizi / Radyo Listesi -->
 <div id="ui" class="scr hide">
   <div class="ui-head">
     <div>
       <b id="bt">CANLI TV</b>
       <small id="bs"></small>
     </div>
-    <input id="q" class="f" placeholder="Kanal, film veya dizi ara...">
+    <input id="q" class="f" placeholder="Kanal, spor, film veya radyo ara...">
   </div>
   <div id="cats" class="cats"></div>
   <div id="list" class="list"></div>
@@ -154,7 +160,7 @@
 
     <div class="act-row">
       <button type="button" class="btn primary f" onclick="saveMyList()">Listeyi kaydet</button>
-      <button type="button" class="btn f" onclick="if(hasData())go('home');else toast('Önce bir liste ekleyin.')">Ana Sayfaya Dön</button>
+      <button type="button" class="btn f" onclick="if(hasData()||data.radio.length)go('home');else toast('Önce bir liste ekleyin.')">Ana Sayfaya Dön</button>
     </div>
 
     <h3 class="saved-title">Kayıtlı listeler</h3>
@@ -162,7 +168,7 @@
   </div>
 </div>
 
-<!-- Modal / Overlay (EPG & Ayarlar) -->
+<!-- Modal / Overlay (Ayarlar) -->
 <div id="ov" class="hide">
   <div class="ov-card">
     <div class="ov-head">
