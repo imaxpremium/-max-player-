@@ -1133,3 +1133,52 @@ setTimeout(endSplash, 1200);
 const activeList = S.lists.find(x => x.id === S.active);
 if (activeList) loadList(activeList);
 else go('setup');
+/* === BİLGİ BARI AÇIKKEN KAYDIRMA + GERÇEK SES KONTROLÜ DÜZELTMESİ === */
+(function fixGesturesAndAudio() {
+  let gStartX = 0, gStartY = 0, gSliding = false;
+  const playRoot = document.getElementById('play');
+  if (!playRoot) return;
+
+  playRoot.addEventListener('touchstart', e => {
+    if (e.target.closest('.ctls') || e.target.closest('#seek-bar') || e.target.closest('[data-a]')) return;
+    gStartX = e.touches[0].clientX;
+    gStartY = e.touches[0].clientY;
+    gSliding = false;
+  }, { capture: true, passive: true });
+
+  playRoot.addEventListener('touchmove', e => {
+    if (!gStartX && !gStartY) return;
+    if (e.target.closest('.ctls') || e.target.closest('#seek-bar')) return;
+    const dx = e.touches[0].clientX - gStartX;
+    const dy = e.touches[0].clientY - gStartY;
+
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 28) {
+      gSliding = true;
+      const step = dy < 0 ? 1 : -1;
+      gStartY = e.touches[0].clientY;
+      volLevel = Math.max(0, Math.min(100, volLevel + step * 5));
+      if (AT && typeof AT.setVolume === 'function') {
+        AT.setVolume(volLevel);
+      } else {
+        const v = document.getElementById('v');
+        if (v) v.volume = volLevel / 100;
+      }
+      showHud(`🔊 Ses: %${volLevel}`);
+    }
+  }, { capture: true, passive: true });
+
+  playRoot.addEventListener('touchend', e => {
+    if (!gStartX && !gStartY) return;
+    if (e.target.closest('.ctls') || e.target.closest('#seek-bar') || e.target.closest('[data-a]')) {
+      gStartX = 0; gStartY = 0; return;
+    }
+    const dx = e.changedTouches[0].clientX - gStartX;
+    const dy = e.changedTouches[0].clientY - gStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) {
+      if (dx > 0) zap(-1);
+      else zap(1);
+    }
+    gStartX = 0;
+    gStartY = 0;
+  }, { capture: true, passive: true });
+})();
