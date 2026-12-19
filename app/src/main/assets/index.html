@@ -8,7 +8,6 @@
 </head>
 <body class="mob">
 
-<!-- Açılış Ekranı -->
 <div id="splash" onclick="endSplash()">
   <div class="sp-logo">IMAX<span>PLAYER</span></div>
   <div class="sp-bar"><i></i></div>
@@ -16,11 +15,11 @@
 
 <!-- Oynatıcı Ekranı -->
 <div id="play" class="hide">
-  <video id="v" playsinline webkit-playsinline></video>
+  <video id="v" playsinline webkit-playsinline crossorigin="anonymous"></video>
   <div id="radio-art" class="hide" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;background:radial-gradient(circle,#1e2230 0%,#090a0d 80%);pointer-events:none">
     <div style="width:11rem;height:11rem;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:4.4rem;box-shadow:0 0 3rem rgba(229,45,39,.5)">📻</div>
-    <b id="rad-title" style="font-size:2.2rem">Radyo Çalıyor</b>
-    <small style="color:var(--mut);font-size:1.3rem">Canlı İnternet Radyosu</small>
+    <b id="rad-title" style="font-size:2.2rem;text-align:center;padding:0 2rem">Radyo Çalıyor</b>
+    <small id="rad-sub" style="color:var(--mut);font-size:1.3rem">Canlı İnternet Radyosu</small>
   </div>
   <div id="spin" class="hide"></div>
   <div id="num" class="hide"></div>
@@ -42,23 +41,21 @@
       <div class="imain">
         <div class="itop-row">
           <span class="live-badge" id="ilive">CANLI</span>
-          <span id="ich-num"></span>
           <span id="ich-name"></span>
         </div>
-        <b id="in"></b>
-        <div id="ib"><i></i></div>
-        <div class="ibot-row">
-          <small id="tm"></small>
-          <small id="inext"></small>
+        <div id="vod-seek" class="hide" style="margin-top:.8rem">
+          <input type="range" id="seek-bar" min="0" max="100" value="0" style="padding:0;height:.6rem;accent-color:var(--ac)">
+          <div style="display:flex;justify-content:space-between;font-size:1.1rem;color:var(--mut);margin-top:.3rem">
+            <span id="tm-cur">00:00</span>
+            <span id="tm-dur">00:00</span>
+          </div>
         </div>
       </div>
       <div class="iright">
-        <div class="ic-top"><span class="iptv-tag">IPTV</span><span id="ic"></span></div>
         <div id="tech-badges">
           <span class="tbadge" id="tb-res">--</span>
           <span class="tbadge" id="tb-fps">-- fps</span>
           <span class="tbadge" id="tb-spd">0.0 Mbps</span>
-          <span class="tbadge" id="tb-aud">Stereo</span>
         </div>
       </div>
     </div>
@@ -66,6 +63,7 @@
     <div class="ctls">
       <span class="tl f" tabindex="0" data-a="zprev"><i>‹</i><b>Önceki</b><small>Kanal -1</small></span>
       <span class="tl f" tabindex="0" data-a="znext"><i>›</i><b>Sonraki</b><small>Kanal +1</small></span>
+      <span class="tl f" tabindex="0" data-a="popt"><i>♪</i><b>Ses / Altyazı</b><small>Dil &amp; Parça</small></span>
       <span class="tl f" tabindex="0" data-a="plist"><i>☰</i><b>Liste</b><small>Gezin</small></span>
       <span class="tl f" tabindex="0" data-a="paspect"><i>◰</i><b>Oran</b><small id="tlas">Sığdır</small></span>
       <span class="tl f" tabindex="0" data-a="pfav"><i id="tlfi">☆</i><b>Favori</b><small id="tlfs">Ekle</small></span>
@@ -75,12 +73,12 @@
   </div>
 </div>
 
-<!-- Alt Gezinti Çubuğu (7 Sekme) -->
+<!-- Alt Gezinti Çubuğu -->
 <div id="top" class="hide">
   <div class="pill" style="overflow-x:auto;justify-content:space-between;padding:0 .4rem">
     <span class="tab f on" data-a="tab" data-t="home"><i>⌂</i><span>Giriş</span></span>
     <span class="tab f" data-a="tab" data-t="live"><i>◉</i><span>Canlı</span></span>
-    <span class="tab f" data-a="tab" data-t="sport"><i>⚽</i><span>Spor</span></span>
+    <span class="tab f" data-a="tab" data-t="sport"><i>⚽</i><span>Maçlar</span></span>
     <span class="tab f" data-a="tab" data-t="vod"><i>▶</i><span>Film</span></span>
     <span class="tab f" data-a="tab" data-t="series"><i>❖</i><span>Dizi</span></span>
     <span class="tab f" data-a="tab" data-t="radio"><i>📻</i><span>Radyo</span></span>
@@ -88,7 +86,7 @@
   </div>
 </div>
 
-<!-- Ana Sayfa (Mobil Hub) -->
+<!-- Ana Sayfa -->
 <div id="home" class="scr hide">
   <div id="mob-home">
     <div class="mh-head">
@@ -117,20 +115,20 @@
   </div>
 </div>
 
-<!-- Kanal / Spor / Film / Dizi / Radyo Listesi -->
+<!-- Liste / Maçlar / Radyo Ekranı -->
 <div id="ui" class="scr hide">
   <div class="ui-head">
     <div>
       <b id="bt">CANLI TV</b>
       <small id="bs"></small>
     </div>
-    <input id="q" class="f" placeholder="Kanal, spor, film veya radyo ara...">
+    <input id="q" class="f" placeholder="Kanal, maç, film veya radyo ara...">
   </div>
   <div id="cats" class="cats"></div>
   <div id="list" class="list"></div>
 </div>
 
-<!-- Oynatma Listeleri (Ekleme & Seçme) -->
+<!-- Oynatma Listeleri -->
 <div id="setup" class="scr">
   <div class="setup-box">
     <h1>Oynatma Listeleri</h1>
@@ -168,7 +166,7 @@
   </div>
 </div>
 
-<!-- Modal / Overlay (Ayarlar) -->
+<!-- Modal / Overlay -->
 <div id="ov" class="hide">
   <div class="ov-card">
     <div class="ov-head">
