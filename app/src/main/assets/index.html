@@ -15,7 +15,7 @@
 
 <!-- Oynatıcı Ekranı -->
 <div id="play" class="hide">
-  <video id="v" playsinline webkit-playsinline crossorigin="anonymous"></video>
+  <video id="v" playsinline webkit-playsinline></video>
   <div id="radio-art" class="hide" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;background:radial-gradient(circle,#1e2230 0%,#090a0d 80%);pointer-events:none">
     <div style="width:11rem;height:11rem;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:4.4rem;box-shadow:0 0 3rem rgba(229,45,39,.5)">📻</div>
     <b id="rad-title" style="font-size:2.2rem;text-align:center;padding:0 2rem">Radyo Çalıyor</b>
@@ -98,7 +98,7 @@
         </div>
       </div>
       <div class="mh-btns">
-        <div class="m-ibtn f" tabindex="0" data-a="qr" title="QR ile Ekle">▦</div>
+        <div class="m-ibtn f" tabindex="0" data-a="qr" title="QR ile Liste Ekle">▦</div>
         <div class="m-ibtn f" tabindex="0" data-a="search" title="Ara">🔍</div>
         <div class="m-ibtn f" tabindex="0" data-a="cfgopen" title="Ayarlar">⚙</div>
       </div>
@@ -108,6 +108,7 @@
       <div id="mh-slots" class="mh-slots"></div>
       <div class="mh-sec"><i>▶</i> Platformlar</div>
       <div id="mh-plats" class="mh-plats"></div>
+      <div id="mh-new-showcase"></div>
       <div class="mh-sec"><i>◉</i> Son İzlenen Kanallar</div>
       <div id="mh-rec-live" class="mh-rec"></div>
       <div class="mh-sec"><i>❖</i> Son İzlenen Filmler &amp; Diziler</div>
@@ -119,9 +120,12 @@
 <!-- Liste / Maçlar / Radyo Ekranı -->
 <div id="ui" class="scr hide">
   <div class="ui-head">
-    <div>
-      <b id="bt">CANLI TV</b>
-      <small id="bs"></small>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem">
+      <div>
+        <b id="bt">CANLI TV</b>
+        <small id="bs"></small>
+      </div>
+      <div id="ui-extra-btn"></div>
     </div>
     <input id="q" class="f" tabindex="0" placeholder="Kanal, maç, film veya radyo ara...">
   </div>
@@ -132,46 +136,48 @@
 <!-- Oynatma Listeleri (Sınırsız Ekleme + QR + Şifre Göster) -->
 <div id="setup" class="scr">
   <div class="setup-box">
-    <h1>Oynatma Listeleri</h1>
-    <p class="sub">İstediğiniz kadar liste ekleyebilir veya aynı Wi-Fi ağındaki telefondan QR ile gönderebilirsiniz.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem">
+      <h1>Oynatma Listeleri</h1>
+      <button type="button" class="btn f" style="padding:.8rem 1.2rem;font-size:1.3rem" onclick="openQrModal()">▦ QR ile Ekle</button>
+    </div>
+    <p class="sub">Sınırsız M3U veya Xtream listesi ekleyebilirsiniz. Uygulama içerik sağlamaz, yalnızca oynatıcıdır.</p>
 
     <div class="seg">
-      <button type="button" id="btn-m3u" class="btn f on" tabindex="0" onclick="setSetupType('m3u')">M3U bağlantısı</button>
-      <button type="button" id="btn-xt" class="btn f" tabindex="0" onclick="setSetupType('xt')">Xtream giriş</button>
+      <button type="button" id="btn-m3u" class="btn f on" onclick="setSetupType('m3u')">M3U bağlantısı</button>
+      <button type="button" id="btn-xt" class="btn f" onclick="setSetupType('xt')">Xtream giriş</button>
     </div>
 
     <label>Liste adı</label>
-    <input id="fn" class="f" tabindex="0" placeholder="Ev listesi">
+    <input id="fn" class="f" placeholder="Örn: Ev Listesi 1">
 
     <div id="gm">
       <label>M3U adresi</label>
-      <input id="fu" class="f" tabindex="0" placeholder="http://sunucu:port/get.php?...">
+      <input id="fu" class="f" placeholder="http://sunucu:port/get.php?...">
     </div>
 
     <div id="gx" style="display:none">
       <label>Sunucu</label>
-      <input id="fh" class="f" tabindex="0" placeholder="http://sunucu:port">
+      <input id="fh" class="f" placeholder="http://sunucu:port">
       <label>Kullanıcı adı</label>
-      <input id="fx" class="f" tabindex="0" placeholder="kullanici">
+      <input id="fx" class="f" placeholder="kullanici">
       <label>Şifre</label>
       <div style="position:relative;display:flex;align-items:center">
-        <input id="fp" class="f" tabindex="0" type="password" placeholder="••••••" style="padding-right:4.6rem">
-        <button type="button" class="f" tabindex="0" onclick="var p=document.getElementById('fp');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁':'🙈'" style="position:absolute;right:.6rem;background:transparent;border:none;font-size:1.8rem;padding:.6rem;cursor:pointer;color:#fff">👁</button>
+        <input id="fp" class="f" type="password" placeholder="••••••" style="padding-right:4.6rem">
+        <button type="button" id="btn-eye" class="f" onclick="togglePassView()" style="position:absolute;right:.6rem;background:transparent;border:none;color:var(--mut);font-size:1.8rem;padding:.6rem;cursor:pointer" title="Şifreyi Göster/Gizle">👁</button>
       </div>
     </div>
 
-    <div class="act-row" style="flex-wrap:wrap">
-      <button type="button" class="btn primary f" tabindex="0" onclick="saveMyList()">+ Yeni Liste Kaydet</button>
-      <button type="button" class="btn f" tabindex="0" onclick="openQr()">▦ Aynı Ağda QR ile Ekle</button>
-      <button type="button" class="btn f" tabindex="0" onclick="if(hasData()||data.radio.length)go('home');else toast('Önce bir liste ekleyin.')">Ana Sayfaya Dön</button>
+    <div class="act-row">
+      <button type="button" class="btn primary f" onclick="saveMyList()">+ Listeyi Kaydet ve Aç</button>
+      <button type="button" class="btn f" onclick="if(hasData()||data.radio.length)go('home');else toast('Önce bir liste ekleyin.')">Ana Sayfaya Dön</button>
     </div>
 
-    <h3 class="saved-title">Kayıtlı Listeleriniz (Sınırsız)</h3>
+    <h3 class="saved-title">Kayıtlı listeler (<span id="list-count">0</span>)</h3>
     <div id="saved-lists"></div>
   </div>
 </div>
 
-<!-- Modal / Overlay (QR, Ayarlar, Ses/Altyazı) -->
+<!-- Modal / Overlay -->
 <div id="ov" class="hide">
   <div class="ov-card">
     <div class="ov-head">
